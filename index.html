@@ -226,6 +226,42 @@ header .mbtn{width:44px;height:44px;background:var(--card);border:1px solid var(
 #mplayers li i{width:14px;height:14px;flex:none}
 #mplayers li em{margin-left:auto;font-style:normal;color:#9aa3c7;font-size:12px}
 .mx{position:absolute;top:12px;right:14px}
+
+/* Rocket Royale home: CRT space lounge with side panels */
+#mcrt{position:absolute;inset:0;pointer-events:none;z-index:1}
+#mcrt .noise{position:absolute;inset:-50%;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:crtn .5s steps(4) infinite}
+#mcrt .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 50%,rgba(0,0,12,.6) 100%)}
+#mp:has(#mstart:not([hidden])) .mtop{display:none}
+#mp>.scan,#mp .mtop,#mp #mcard,#mp #mbar,#mp #mready,#mp .mpanel,#mp #mlab,#mp .mx{z-index:2}
+.mhome{position:absolute;inset:0;z-index:2;overflow:auto;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr) minmax(0,360px);grid-template-rows:auto 1fr;gap:0 24px;padding:28px 18px 24px}
+.mhead{grid-column:1/-1;text-align:center;padding:0 48px;display:grid;justify-items:center;gap:10px;margin-bottom:18px}
+.mtitle{font:clamp(24px,6vw,64px)/1 "Press Start 2P",Silkscreen,monospace;margin:0;color:#f4f7ff;letter-spacing:.04em;text-shadow:-3px 0 rgba(255,79,163,.85),3px 0 rgba(53,224,255,.85),0 0 24px rgba(120,200,255,.35);animation:crtt 5s steps(1) infinite}
+.msub2{font:15px Silkscreen,monospace;letter-spacing:.4em;color:#53d6ff;text-shadow:0 0 10px rgba(83,214,255,.6)}
+.mdesc{max-width:520px;margin:0;font:14px/1.6 Silkscreen,monospace;color:#dbe6ff;text-shadow:0 2px 4px #000}
+.mzz{position:absolute;left:50%;top:50%;transform:translate(22px,-62px);font:16px Silkscreen,monospace;color:#9fd6ff;letter-spacing:.4em;opacity:.8;animation:mzz 3s ease-in-out infinite;pointer-events:none}
+@keyframes mzz{50%{transform:translate(28px,-72px);opacity:.35}}
+.mcol{display:grid;gap:14px;align-content:start}
+.mleft{grid-column:1}.mright{grid-column:3}
+.mbox{background:rgba(6,11,30,.82);border:2px solid #1f2d5c;box-shadow:0 0 0 2px #02030a,inset 0 0 0 1px rgba(110,190,255,.08);padding:16px;display:grid;gap:10px}
+.mbox h3{display:flex;align-items:center;gap:10px;margin:0;font:13px Silkscreen,monospace;font-weight:400;letter-spacing:.22em;color:#e6ecff}
+.mbox h3 span{flex:1;border-top:2px dashed #2a3a6e}
+.mbox label{font:11px Silkscreen,monospace;letter-spacing:.2em;color:#7d8bb8}
+.mbox input{width:100%;font:17px Silkscreen,monospace;background:#03061a;border:2px solid #23336a;color:#fff;min-height:48px;padding:6px 12px;border-radius:0}
+.mbox input:focus{outline:none;border-color:#53d6ff}
+.mlink{all:unset;cursor:pointer;font:11px Silkscreen,monospace;letter-spacing:.1em;color:#e6ecff;border-bottom:2px solid currentColor}
+.mbig{width:100%;min-height:60px;font:17px Silkscreen,monospace;letter-spacing:.18em;color:#e6f6ff;background:#0a1236;border:2px solid #53d6ff;box-shadow:0 0 0 3px #02030a,0 0 0 5px rgba(83,214,255,.55),0 0 18px rgba(83,214,255,.35);cursor:pointer;transition:transform .12s,background .12s}
+.mbig:hover,.mbig:focus-visible{background:#10205a;transform:translateY(-1px);outline:none}
+.mbig2{border-color:#ff8ac9;box-shadow:0 0 0 3px #02030a,0 0 0 5px rgba(255,138,201,.55),0 0 18px rgba(255,138,201,.3)}
+.mtiny{margin:0;font:11px/1.5 Silkscreen,monospace;color:#7d8bb8;text-align:center;letter-spacing:.05em}
+.mjrow{display:flex;gap:10px}.mjrow input{flex:1;letter-spacing:.4em;text-transform:uppercase}
+.mpink{min-width:100px;font:15px Silkscreen,monospace;letter-spacing:.15em;color:#fff;background:#c94a78;border:2px solid #ff8ac9;box-shadow:0 4px 0 #6e1f3e;cursor:pointer}
+#merr{margin:0;font:12px Silkscreen,monospace;color:#ff8a3d;min-height:0}
+.mrules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mrules li{display:flex;gap:12px;align-items:center;font:12px/1.4 Silkscreen,monospace;color:#cfd8ff}
+.mrules b{font-weight:400;color:#53d6ff;width:22px;height:22px;display:grid;place-items:center;border:2px solid #23336a;flex:none}
+.mpanel{background:rgba(6,11,30,.88);border:2px solid #1f2d5c;box-shadow:0 0 0 2px #02030a,0 0 0 4px rgba(83,214,255,.35),0 0 30px rgba(83,214,255,.2)}
+.mpanel h2{text-shadow:-3px 0 rgba(255,79,163,.85),3px 0 rgba(53,224,255,.85)}
+@media(max-width:900px){.mhome{grid-template-columns:minmax(0,1fr);gap:14px;padding:20px 14px}.mleft,.mright{grid-column:1}.mzz{display:none}.mhead{margin-bottom:150px}}
 </style>
 <section id="mp" hidden aria-label="Multiplayer">
   <canvas id="mc" aria-hidden="true"></canvas>
@@ -241,14 +277,47 @@ header .mbtn{width:44px;height:44px;background:var(--card);border:1px solid var(
     <form id="mf"><input id="mans" autocomplete="off" maxlength="40" placeholder="type one answer…" aria-label="Your answer"><button id="mgo">FIRE</button></form>
     <div id="mt"></div>
   </div>
-  <div class="mpanel" id="mstart">
-    <h2>ROCKET ROYALE</h2>
-    <p>Same prompt for everyone. Rarer answers fire missiles at players who said something more common. Answer close enough in rarity and you dodge. Three shields each; rounds go on until one rocket is left. From round 12 it's sudden death: no more dodging.</p>
-    <label for="mname">YOUR NAME</label><input id="mname" maxlength="14" autocomplete="nickname">
-    <div class="mrow"><button class="mb" id="mcreate">CREATE ROOM</button><button class="mb mb2" id="mbots">PLAY VS BOTS</button></div>
-    <label for="mcodein">OR JOIN WITH A CODE</label>
-    <div class="mrow"><input id="mcodein" maxlength="4" placeholder="ABCD" autocapitalize="characters"><button class="mb mb2" id="mjoin">JOIN</button></div>
-    <p id="merr" style="color:#ff8a3d"></p>
+  <div id="mcrt" aria-hidden="true"><div class="noise"></div><div class="vig"></div></div>
+  <div class="mhome" id="mstart">
+    <div class="mhead">
+      <h2 class="mtitle">ROCKET ROYALE</h2>
+      <div class="msub2">LIFTOFF · SPACE BATTLE</div>
+      <p class="mdesc">Liftoff's multiplayer word battle. Everyone gets the same prompt. Rarer answers fire missiles at rockets with more common ones. Last rocket flying wins.</p>
+    </div>
+    <div class="mzz" aria-hidden="true">z z z</div>
+    <div class="mcol mleft">
+      <section class="mbox">
+        <h3>PILOT <span></span><button type="button" class="mlink" id="mhowb">HOW TO PLAY</button></h3>
+        <label for="mname">YOUR NAME</label><input id="mname" maxlength="14" autocomplete="nickname" placeholder="pilot name">
+      </section>
+      <section class="mbox">
+        <h3>HOST <span></span></h3>
+        <button class="mbig" id="mcreate">▼ HOST A ROOM ▼</button>
+        <p class="mtiny">You get a 4-letter code to share with friends.</p>
+      </section>
+      <section class="mbox">
+        <h3>JOIN BY CODE <span></span></h3>
+        <div class="mjrow"><input id="mcodein" maxlength="4" placeholder="ABCD" autocapitalize="characters"><button class="mpink" id="mjoin">JOIN</button></div>
+        <p id="merr"></p>
+      </section>
+    </div>
+    <div class="mcol mright">
+      <section class="mbox">
+        <h3>TRAINING <span></span></h3>
+        <button class="mbig mbig2" id="mbots">▶ PLAY VS BOTS ◀</button>
+        <p class="mtiny">Practice against bots that answer from common to obscure.</p>
+      </section>
+      <section class="mbox" id="mhow">
+        <h3>RULES OF ENGAGEMENT <span></span></h3>
+        <ul class="mrules">
+          <li><b>1</b>Same prompt for every pilot.</li>
+          <li><b>2</b>Rarer answers fire at more common ones.</li>
+          <li><b>3</b>Close in rarity? You dodge.</li>
+          <li><b>4</b>Three shields each.</li>
+          <li><b>5</b>Round 12+: sudden death, no dodging.</li>
+        </ul>
+      </section>
+    </div>
   </div>
   <div class="mpanel" id="mlobby" hidden>
     <h2>ROOM</h2>
@@ -2366,6 +2435,21 @@ function eggs(now,t){let lab=null;
   const el=$("megg");if(lab){el.hidden=false;el.textContent=EGGNAME[lab[0]];el.style.left=Math.max(90,Math.min(innerWidth-90,lab[1]*mS))+"px";el.style.top=(lab[2]*mS)+"px"}else el.hidden=true}
 function victorySong(){try{const n=[[523,0],[659,.14],[784,.28],[1047,.42],[784,.62],[1047,.76],[1319,.9]];n.forEach(([f,a])=>tone(f,a,.35,"triangle",.12));
   [523,659,784,1047].forEach(f=>tone(f,1.15,1.6,"triangle",.07));for(let k=0;k<10;k++)tone(1800+Math.random()*1800,1.2+k*.09,.25,"sine",.03)}catch(e){}}
+const mRocks=Array.from({length:46},(_,i)=>{const side=i%4,u=Math.random();return{side,u,s:2+Math.floor(Math.random()*5),p:Math.random()*6.3,c:["#1a2550","#222f63","#151d40","#2a386f"][i%4]}});
+function mBlob(x,y,r,col){x=Math.round(x);y=Math.round(y);for(let dy=-r;dy<=r;dy++){const w=Math.round(Math.sqrt(r*r-dy*dy));mR(col,x-w,y+dy,w*2+1,1)}}
+function mHome(now,sleepy){
+  // soft nebula
+  for(const [fx,fy,r,c] of [[.25,.35,.5,"255,79,163"],[.78,.6,.55,"53,224,255"],[.5,.15,.4,"120,90,255"]]){const g=mx.createRadialGradient(fx*mW,fy*mH,0,fx*mW,fy*mH,r*Math.max(mW,mH));g.addColorStop(0,`rgba(${c},.10)`);g.addColorStop(1,`rgba(${c},0)`);mx.fillStyle=g;mx.fillRect(0,0,mW,mH)}
+  // big planet bottom left and ringed planet top right, framing the screen
+  const R=Math.round(Math.min(mW,mH)*.42);mBlob(-R*.25,mH+R*.35,R,"#16204a");mBlob(-R*.25,mH+R*.35,R-3,"#1b2a5e");
+  for(let k=0;k<9;k++){const a=-1.2+k*.17,d=R*(.55+((k*37)%10)/25);mBlob(-R*.25+Math.cos(a)*d,mH+R*.35+Math.sin(a)*d,2+(k%3),"#16204a")}
+  const pr=Math.round(Math.min(mW,mH)*.16),px=mW+pr*.15,py=pr*.6;mx.save();mx.strokeStyle="#2c3c78";mx.lineWidth=2;mx.beginPath();mx.ellipse(px,py,pr*1.9,pr*.45,-.35,0,Math.PI*2);mx.stroke();mx.restore();
+  mBlob(px,py,pr,"#2a1f5e");mBlob(px-2,py-2,pr-3,"#33277a");mx.save();mx.strokeStyle="#3b4c90";mx.lineWidth=2;mx.beginPath();mx.ellipse(px,py,pr*1.9,pr*.45,-.35,0,Math.PI);mx.stroke();mx.restore();
+  // drifting asteroids along the edges
+  for(const r of mRocks){const b=Math.sin(now/2600+r.p)*2;let x,y;if(r.side===0){x=r.u*mW;y=mH-4-r.s-Math.abs(Math.sin(r.u*9))*mH*.05}else if(r.side===1){x=r.u*mW*.5+mW*.5;y=4+r.s}else if(r.side===2){x=3+r.s;y=r.u*mH}else{x=mW-3-r.s;y=r.u*mH*.8+mH*.2}mBlob(x,y+b,r.s,r.c);mR("#33457e",Math.round(x-r.s/2),Math.round(y+b-r.s/2),1,1)}
+  // sleeping rocket, bobbing gently in the middle
+  if(!sleepy)return;let cy=mH*.5;if(innerWidth<900){const hb=document.querySelector("#mstart .mhead").getBoundingClientRect().bottom;cy=(hb+60)/mS}
+  const bx=mW/2,by=cy+Math.sin(now/900)*3;mx.globalAlpha=.25;mx.fillStyle="#000";mx.beginPath();mx.ellipse(bx,cy+16,8,2,0,0,Math.PI*2);mx.fill();mx.globalAlpha=1;rocket(bx,by,"#ff5a36",false,0,false)}
 function mDraw(now){
   let t=1;const ord=G&&Array.isArray(G.ord)?G.ord:[];
   if(G&&G.ph==="intro")t=Math.min(1,(now-introT0)/INTRO_MS);
@@ -2373,6 +2457,7 @@ function mDraw(now){
   const sa=Math.min(1,sk*1.4),rush=G&&G.ph==="intro"&&t<.55?(1-t/.55)*mH*.8:0;
   for(const s of mStars){const y=((s.y*mH+now*.02*s.d+(rush?now*.4*s.d:0))%mH+mH)%mH;mx.globalAlpha=sa*(.45+.45*Math.sin(now/700+s.p));mR("#fff",s.x*mW,y,1,rush?Math.max(1,s.d*6):1)}mx.globalAlpha=1;
   eggs(now,t);
+  if(!$("mstart").hidden||!$("mlobby").hidden)mHome(now,!$("mstart").hidden);
   if(G&&G.ph==="intro"&&t<.5){const gy=mH*.85+t*2*mH*.6;mR("#1a2a1a",0,gy,mW,mH);mR("#2f4a2c",0,gy,mW,1)}
   const n=ord.length,P2={};
   ord.forEach((p,i)=>{let [x,y]=pos(i,n,now);
@@ -2860,6 +2945,8 @@ $("gMenu").replaceWith($("gMenu").cloneNode(true));$("gMenu").addEventListener("
 document.querySelectorAll("[data-next]").forEach(b=>b.addEventListener("click",()=>{document.getElementById("hMenu").click();const t=document.querySelector(`#mnuBody [data-go="${b.dataset.next}"]`);if(t)t.click()}));
 document.getElementById("cue").addEventListener("click",()=>{const c=document.querySelector(".stage>.card");scrollTo({top:c.getBoundingClientRect().top+scrollY-20,behavior:"smooth"})});
 addEventListener("scroll",()=>{const c=document.getElementById("cue");if(c)c.style.opacity=scrollY>80?"0":"1"},{passive:true});
+
+document.getElementById("mhowb").addEventListener("click",()=>{const h=document.getElementById("mhow");h.scrollIntoView({behavior:"smooth",block:"center"});h.animate([{boxShadow:"0 0 0 2px #02030a,0 0 0 5px #53d6ff"},{boxShadow:"0 0 0 2px #02030a"}],{duration:1200})});
 </script>
 </body>
 </html>
