@@ -470,6 +470,7 @@ nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:
       <path d="M12 52 L2 72 L12 68 Z M32 52 L42 72 L32 68 Z" fill="#ff5a36"/>
     </svg>
     <div id="fx"></div>
+    <div id="crt" aria-hidden="true"><div class="glow"></div><div class="noise"></div><div class="scan"></div><div class="roll"></div><div class="vig"></div></div>
     <div class="alt"><b id="altNum">0 km</b><span id="altName">On the launch pad</span></div>
   </div>
 
@@ -555,6 +556,28 @@ body.fin .how,body.fin footer{position:relative;z-index:1;background:var(--bg)}
 .ngrid b{font:16px Silkscreen,monospace;color:var(--c)}
 .ngrid span{font-size:14px;color:var(--mute)}
 @media(max-width:520px){.ngrid{grid-template-columns:minmax(0,1fr)}}
+
+/* results screen: see-through panels over a slightly static, electric CRT sky */
+#crt{display:none}
+body.fin #crt{display:block;position:absolute;inset:0;pointer-events:none;z-index:5}
+#crt .scan{position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.22) 2px 3px);mix-blend-mode:multiply}
+#crt .noise{position:absolute;inset:-50%;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:crtn .5s steps(4) infinite}
+#crt .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,10,.55) 100%)}
+#crt .glow{position:absolute;inset:0;background:linear-gradient(180deg,rgba(53,224,255,.05),rgba(255,79,163,.04));animation:crtf 6s ease-in-out infinite}
+#crt .roll{position:absolute;left:0;right:0;height:120px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(160,220,255,.06),rgba(255,255,255,0));animation:crtr 7s linear infinite}
+@keyframes crtn{0%{transform:translate(0,0)}25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-3%,-2%)}100%{transform:translate(2%,5%)}}
+@keyframes crtf{0%,100%{opacity:1}48%{opacity:.85}50%{opacity:1.1}52%{opacity:.9}}
+@keyframes crtr{from{top:-120px}to{top:100%}}
+body.fin .stage>.card{background:rgba(6,12,32,.42);backdrop-filter:blur(2px) saturate(1.2);border:2px solid rgba(110,190,255,.28);border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 40px rgba(53,224,255,.08) inset,0 20px 60px rgba(0,0,0,.45)}
+body.fin #doneT{font-family:Silkscreen,monospace;font-weight:400;letter-spacing:.02em;color:#f2f6ff;text-shadow:-2px 0 rgba(255,79,163,.75),2px 0 rgba(53,224,255,.75),0 0 18px rgba(120,200,255,.35);animation:crtt 4s steps(1) infinite}
+@keyframes crtt{0%,92%,100%{transform:none}93%{transform:translateX(2px)}95%{transform:translateX(-1px)}}
+body.fin #doneS,body.fin #dateLbl{text-shadow:0 1px 3px #000}
+body.fin .key,body.fin .xp,body.fin .ngrid button,body.fin ol li{background:rgba(3,8,24,.5);border-color:rgba(110,190,255,.2);border-radius:4px}
+body.fin .key h3,body.fin #xpl>h3,body.fin .next h3{display:flex;align-items:center;gap:12px;color:#cfe6ff;letter-spacing:.12em}
+body.fin .key h3::after,body.fin #xpl>h3::after,body.fin .next h3::after{content:"";flex:1;border-top:2px dashed rgba(110,190,255,.25)}
+body.fin .cue{font-size:14px;letter-spacing:.15em;text-shadow:-1px 0 rgba(255,79,163,.8),1px 0 rgba(53,224,255,.8),0 2px 6px #000}
+body.fin .sky .alt{background:rgba(3,8,24,.55);border:2px solid rgba(110,190,255,.28);border-radius:4px}
+body.fin .sky .alt b{font-family:Silkscreen,monospace;font-weight:400;text-shadow:-1px 0 rgba(255,79,163,.7),1px 0 rgba(53,224,255,.7)}
 </style>
   <button class="cue" id="cue" type="button">SCROLL FOR YOUR RESULTS<i>▼</i></button>
   <section class="card" aria-live="polite">
