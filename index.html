@@ -1812,6 +1812,8 @@ P.forEach(p=>{const m={};for(const k in p[1])m[norm(k)]=p[1][k];p[1]=m});
 const BTS=[.3,.15,.06,.025,.008,0],BK={},BKR={};
 {for(const l of BANK.split("\n")){const j=l.indexOf("|");if(j<0)continue;const q=l.slice(0,j),m={},rw={};for(const x of l.slice(j+1).split(",")){const k=x.lastIndexOf(":");if(k<1)continue;const t=+x.slice(k+1).trim(),a=x.slice(0,k).replace(/"/g,"").trim(),n=norm(a);if(!(t>=0&&t<=5)||!n||n in m)continue;m[n]=BTS[t];rw[n]=a}BK[q]=m;BKR[q]=rw}}
 const bankOf=pid=>BK[P[pid][0]]||{},bankRaw=(pid,n)=>(BKR[P[pid][0]]||{})[n]||n;
+const JOKES=new Set(["ur mom","your mom","ur mum","your mum","yo mama","yo momma","ur dad","your dad","ur mother","your mother","idk","i dont know","i don t know","dunno","no idea","nothing","something","anything","everything","none","no","yes","lol","lmao","bruh","skip","pass","test","asdf","hi","hello","ok","okay","yeah","nope","me","you","him","her","them","it","this","that","stuff","thing","whatever","who care","idc","69","420","sus","among u","poop","pee","fart","butt"]);
+const isJoke=n=>JOKES.has(n)||/^(ur|your|yo) (mom|mum|mama|momma|dad|mother)\b/.test(n);
 const FALLBACK=.12; // unknown answers when they can't be checked: a modest Cloud layer
 const ymd=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 const pdate=s=>{const [y,m,dd]=s.split("-").map(Number);return new Date(y,m-1,dd)};
@@ -1982,6 +1984,7 @@ $("f").addEventListener("submit",async e=>{e.preventDefault();
   if(hold){leaveHold();return}
   let raw=$("ans").value.trim(),n=norm(raw);if(!n||isDone()||$("launch").disabled)return;
   if(!looksLikeWord(n))return nope("That doesn't look like a word.");
+  if(isJoke(n)&&!(n in P[ids[answers.length]][1])&&!(n in bankOf(ids[answers.length])))return nope("Nice try. That's not an answer to this prompt.");
   const i=answers.length,common=P[ids[i]][1],bank=bankOf(ids[i]),typed=raw;
   let est=null;
   if(!(n in common)&&!(n in bank)){const fz=closeTo(n,Object.keys(common))||closeTo(n,Object.keys(bank));if(fz){n=fz;raw=fz in common?fz:bankRaw(ids[i],fz)}}
@@ -2374,6 +2377,7 @@ function startRound(){clearInterval(tickI);clearInterval(hsI);const dl=gAt+G.lef
 function lockIn(a){mine=a;MR.presence({a}).catch(()=>{});$("mans").disabled=true;$("mgo").disabled=true;
   $("mmsg").innerHTML=a.t>=0?`Locked in: <b style="color:${TIERS[a.t].col}">${esc(a.raw)}</b> · ${esc(TIERS[a.t].name)}. Waiting for the others…`:"No answer this round. You can't dodge.";}
 async function judge(pid,raw){let n=norm(raw);if(!n||!looksLikeWord(n))return{ok:false,msg:"That doesn't look like a word."};
+  if(isJoke(n)&&!(n in P[pid][1])&&!(n in bankOf(pid)))return{ok:false,msg:"Nice try. That's not an answer."};
   const common=P[pid][1],bank=bankOf(pid);if(!(n in common)&&!(n in bank)){const fz=closeTo(n,Object.keys(common))||closeTo(n,Object.keys(bank));if(fz){n=fz;raw=fz in common?fz:bankRaw(pid,fz)}}
   let share;if(n in common)share=common[n];else if(n in bank)share=bank[n];else{const est=await check(P[pid][0],raw,common);
     if(est&&!est.valid)return{ok:false,msg:`“${raw}” doesn't fit.`};
