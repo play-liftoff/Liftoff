@@ -499,11 +499,39 @@ header p{margin:0;color:var(--mute);flex:1 1 260px}
 nav{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
 nav button{border:0;background:none;color:var(--mute);padding:10px 16px;border-radius:999px;min-height:44px}
 nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+/* mission-control header */
+header{position:relative;background:linear-gradient(180deg,rgba(10,16,40,.92),rgba(5,9,26,.92));border-bottom:0;box-shadow:0 2px 0 #02030a}
+header::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:linear-gradient(90deg,transparent,#53d6ff 20%,#ff8ac9 50%,#53d6ff 80%,transparent);opacity:.7;box-shadow:0 0 12px rgba(83,214,255,.6)}
+header .wrap{position:relative;gap:12px 22px;padding-block:14px}
+header .mbtn{width:46px;height:46px;border-radius:0;background:#050a20;border:2px solid #23336a;box-shadow:0 0 0 2px #02030a,inset 0 0 0 1px rgba(110,190,255,.08);font-size:20px;color:#cfe6ff;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+header .mbtn:hover,header .mbtn:focus-visible{border-color:#53d6ff;box-shadow:0 0 0 2px #02030a,0 0 14px rgba(83,214,255,.45);outline:none}
+header h1{display:flex;align-items:center;gap:12px;margin:0;font-size:26px;letter-spacing:.02em;color:#f4f7ff;text-shadow:-2px 0 rgba(255,79,163,.8),2px 0 rgba(53,224,255,.8),0 0 16px rgba(120,200,255,.25);animation:hglitch 6s steps(1) infinite}
+@keyframes hglitch{0%,94%,100%{transform:none}95%{transform:translateX(2px)}97%{transform:translateX(-1px)}}
+.hrk{width:20px;height:30px;image-rendering:pixelated;filter:drop-shadow(0 0 6px rgba(255,90,54,.5));animation:hbob 2.4s ease-in-out infinite}
+.hfl{animation:hfl .18s steps(2) infinite}@keyframes hfl{50%{opacity:.35}}@keyframes hbob{50%{transform:translateY(-3px)}}
+header p.htag{flex:1 1 280px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:3px;align-items:center;margin:0}
+.htag span:not(.led){font:11px Silkscreen,monospace;letter-spacing:.16em;color:#9fd6ff}
+.htag i{grid-column:2;font-style:normal;font-size:13px;color:var(--mute)}
+.led{width:8px;height:8px;background:#35d0a5;box-shadow:0 0 8px #35d0a5;animation:bl 1.6s steps(1) infinite}
+header nav{gap:0;padding:0;border-radius:0;background:#050a20;border:2px solid #23336a;box-shadow:0 0 0 2px #02030a}
+header nav button{position:relative;border-radius:0;min-height:44px;padding:0 18px;font:12px Silkscreen,monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d8bb8;border-right:2px solid #141d42;cursor:pointer;transition:color .15s,background .15s}
+header nav button:last-child{border-right:0}
+header nav button:hover{color:#e6ecff;background:#0a1236}
+header nav button[aria-pressed=true]{background:#0d1a4a;color:#fff;font-weight:400;text-shadow:0 0 8px rgba(83,214,255,.8);box-shadow:inset 0 -3px 0 #53d6ff}
+header nav button[aria-pressed=true]::before{content:"▶";margin-right:8px;color:#53d6ff;font-size:9px;vertical-align:1px}
+header nav #mRoyale{color:#ff8ac9}header nav #mRoyale:hover{color:#ffc2e2}
+header nav #mRoyale[aria-pressed=true]{box-shadow:inset 0 -3px 0 #ff8ac9;text-shadow:0 0 8px rgba(255,138,201,.8)}
+header .snd{border-radius:0;min-height:44px;padding:0 16px;background:#050a20;border:2px solid #23336a;box-shadow:0 0 0 2px #02030a;font:12px Silkscreen,monospace;letter-spacing:.14em;text-transform:uppercase;color:#cfe6ff;cursor:pointer}
+header .snd::before{content:"♪ ";color:#35d0a5}
+header .snd[aria-pressed=false]{color:#7d8bb8}header .snd[aria-pressed=false]::before{color:#ff5a36}
+header .snd:hover{border-color:#53d6ff}
+@media(max-width:640px){header h1{font-size:20px}.htag i{display:none}header nav button{padding:0 10px;font-size:10px}header nav button[aria-pressed=true]::before{display:none}}
 </style>
 <header><div class="wrap">
   <button class="mbtn" id="hMenu" aria-label="Open menu">≡</button>
-  <h1>Lift<b>off</b></h1>
-  <p>Seven prompts a day, the same for everyone. Common answers barely get you off the pad. Rare ones put you in orbit.</p>
+  <h1><svg class="hrk" viewBox="0 0 8 12" aria-hidden="true" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="1" fill="#ff5a36"/><rect x="2" y="1" width="4" height="2" fill="#ff5a36"/><rect x="2" y="3" width="4" height="6" fill="#f4efe0"/><rect x="3" y="4" width="2" height="2" fill="#2f72cf"/><rect x="0" y="7" width="2" height="3" fill="#ff5a36"/><rect x="6" y="7" width="2" height="3" fill="#ff5a36"/><rect class="hfl" x="3" y="9" width="2" height="3" fill="#ffd166"/></svg><span>Lift<b>off</b></span></h1>
+  <p class="htag"><span class="led" aria-hidden="true"></span><span>SEVEN PROMPTS A DAY · SAME FOR EVERYONE</span><i>Common answers barely leave the pad. Rare ones reach orbit.</i></p>
   <nav aria-label="Mode"><button id="mDaily" aria-pressed="true">Daily</button><button id="mPractice" aria-pressed="false">Practice</button><button id="mRoyale" aria-pressed="false">Rocket Royale</button></nav>
   <button class="snd" id="snd" aria-pressed="true">Sound on</button>
 </div></header>
