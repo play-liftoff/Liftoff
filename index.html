@@ -536,7 +536,27 @@ ol li em{font-style:normal;color:var(--sky);font-weight:600;white-space:nowrap}
 @media(max-width:480px){.krow{grid-template-columns:12px minmax(0,1fr) 30px}.krow .kr{display:none}}
 ol li{border-inline-start:4px solid transparent}
 .note{font-size:13px;color:var(--mute);margin:0}
+
+/* finished flight: the sky fills the screen and the results scroll over it, like Krillion */
+.cue{display:none}
+body.fin .stage{display:block;padding:0;max-width:none}
+body.fin .sky{position:fixed!important;inset:0;height:100vh!important;height:100dvh!important;border-radius:0;z-index:0}
+body.fin .sky .alt{top:calc(var(--hh,80px) + 14px)}
+body.fin header{position:relative;z-index:3;background:rgba(4,7,22,.55);backdrop-filter:blur(6px);border-bottom-color:rgba(255,255,255,.08)}
+body.fin .cue{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;z-index:1;margin:calc(100vh - var(--hh,80px) - 150px) auto 0;width:max-content;font:13px Silkscreen,monospace;color:#e6efff;text-shadow:0 2px 6px #000;cursor:pointer;background:none;border:0}
+body.fin .cue i{font-style:normal;font-size:20px;animation:cueb 1.4s ease-in-out infinite}
+@keyframes cueb{50%{transform:translateY(6px)}}
+body.fin .stage>.card{position:relative;z-index:1;max-width:760px;margin:16px auto 48px;background:rgba(12,16,38,.86);backdrop-filter:blur(10px);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+body.fin .how,body.fin footer{position:relative;z-index:1;background:var(--bg)}
+.next h3{font:15px Silkscreen,monospace;color:var(--mute);font-weight:400;margin:6px 0 10px}
+.ngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ngrid button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;padding:16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);transition:transform .15s,border-color .15s}
+.ngrid button:hover,.ngrid button:focus-visible{transform:translateY(-2px);border-color:var(--c)}
+.ngrid b{font:16px Silkscreen,monospace;color:var(--c)}
+.ngrid span{font-size:14px;color:var(--mute)}
+@media(max-width:520px){.ngrid{grid-template-columns:minmax(0,1fr)}}
 </style>
+  <button class="cue" id="cue" type="button">SCROLL FOR YOUR RESULTS<i>▼</i></button>
   <section class="card" aria-live="polite">
     <div class="meta"><span id="dateLbl"></span></div>
     <div id="play"><p class="note">Your flight is in progress. <button class="ghost" id="resume" type="button">Back to the launch</button></p></div>
@@ -549,6 +569,12 @@ ol li{border-inline-start:4px solid transparent}
     </div>
     <ol id="log"></ol>
     <p class="note" id="status"></p>
+      <div class="next" id="nextBox" hidden><h3>Where next?</h3><div class="ngrid">
+        <button data-next="endless" style="--c:#4fb0ff"><b>Endless Orbit</b><span>Prompts keep coming until you land.</span></button>
+        <button data-next="packs" style="--c:#35d0a5"><b>Mission Packs</b><span>Themed worlds: dive into a dish, hike a trail, and more.</span></button>
+        <button data-next="royale" style="--c:#ff5a36"><b>Rocket Royale</b><span>Shoot down friends or bots. Last rocket flying wins.</span></button>
+        <button data-next="archive" style="--c:#ffd166"><b>Archive</b><span>Replay any past Daily Launch.</span></button>
+      </div></div>
   </section>
 </main>
 
@@ -1892,7 +1918,7 @@ $("ans").addEventListener("keydown",e=>{if(e.key.length===1)sfx.tick()});
 function drawMiles(km){
   const ML=MILES.filter(([k])=>k<=MAXKM);
   sky.style.setProperty("--cy",Math.round(44+ypct(10)*(sky.clientHeight-70-44))+"px");
-  const H=sky.clientHeight, base=44, top=H-70;
+  const H=sky.clientHeight, base=44, top=H-(document.body.classList.contains("fin")?document.querySelector("header").offsetHeight+105:70);
   $("miles").innerHTML=ML.map(([k,n])=>`<div class="mile${km>=k?" hit":""}" style="bottom:${(base+ypct(k)*(top-base)).toFixed(0)}px"><span>${n}</span><span>${fmt(k)}</span></div>`).join("")+`<div class="moonball" style="bottom:${(base+ypct(384400)*(top-base)+4).toFixed(0)}px"></div>`;
   $("rocket").style.bottom=(base+ypct(km)*(top-base)-(km?48:0)).toFixed(0)+"px";
 }
@@ -1983,6 +2009,7 @@ function render(){
   const fin=isDone();
   $("dots").style.display=fixed()?"":"none";$("landRow").hidden=mode!=="practice"||fin;$("land").textContent=TH?`QUIT & SEE YOUR ${TH.run}`:"LAND AND SEE YOUR FLIGHT";
   $("play").style.display=fin?"none":"";$("done").style.display=fin?"flex":"none";
+  {const was=document.body.classList.contains("fin");document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px");document.body.classList.toggle("fin",fin);$("nextBox").hidden=!fin;if(!was&&fin)scrollTo(0,0);if(was!==fin)requestAnimationFrame(()=>drawMiles(total()))}
   $("again").hidden=mode!=="practice";
   if(!fin){if(hold&&k>0)k--;$("count").textContent=TH?(mode==="pack"?`${TH.run} #${packNo} · ${TH.leg} ${k+1} of ${N}`:`${TH.run} #${packNo} · ${TH.leg} ${k+1}`):P[ids[k]][2]+" · "+(fixed()?`Prompt ${k+1} of ${N}`:`Prompt ${k+1} · endless`);const pr=$("prompt");if(pr.textContent!==P[ids[k]][0]){pr.textContent=P[ids[k]][0];pr.classList.remove("in");void pr.offsetWidth;pr.classList.add("in")}}
   else{$("doneT").textContent="You reached: "+milestone(km);
@@ -2806,6 +2833,10 @@ $("gMenu").replaceWith($("gMenu").cloneNode(true));$("gMenu").addEventListener("
 }
 
 }
+
+document.querySelectorAll("[data-next]").forEach(b=>b.addEventListener("click",()=>{document.getElementById("hMenu").click();const t=document.querySelector(`#mnuBody [data-go="${b.dataset.next}"]`);if(t)t.click()}));
+document.getElementById("cue").addEventListener("click",()=>{const c=document.querySelector(".stage>.card");scrollTo({top:c.getBoundingClientRect().top+scrollY-20,behavior:"smooth"})});
+addEventListener("scroll",()=>{const c=document.getElementById("cue");if(c)c.style.opacity=scrollY>80?"0":"1"},{passive:true});
 </script>
 </body>
 </html>
