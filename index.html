@@ -231,7 +231,7 @@ header .mbtn{width:44px;height:44px;background:var(--card);border:1px solid var(
 #mcrt{position:absolute;inset:0;pointer-events:none;z-index:1}
 #mcrt .noise{position:absolute;inset:-50%;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:crtn .5s steps(4) infinite}
 #mcrt .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 50%,rgba(0,0,12,.6) 100%)}
-#mp:has(#mstart:not([hidden])) .mtop{display:none}
+#mp:has(#mstart:not([hidden])) .mtop,#mp:has(#mlobby:not([hidden])) .mtop{display:none}
 #mp>.scan,#mp .mtop,#mp #mcard,#mp #mbar,#mp #mready,#mp .mpanel,#mp #mlab,#mp .mx{z-index:2}
 .mhome{position:absolute;inset:0;z-index:2;overflow:auto;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr) minmax(0,360px);grid-template-rows:auto 1fr;gap:0 24px;padding:28px 18px 24px}
 .mhead{grid-column:1/-1;text-align:center;padding:0 48px;display:grid;justify-items:center;gap:10px;margin-bottom:18px}
@@ -262,6 +262,37 @@ header .mbtn{width:44px;height:44px;background:var(--card);border:1px solid var(
 .mpanel{background:rgba(6,11,30,.88);border:2px solid #1f2d5c;box-shadow:0 0 0 2px #02030a,0 0 0 4px rgba(83,214,255,.35),0 0 30px rgba(83,214,255,.2)}
 .mpanel h2{text-shadow:-3px 0 rgba(255,79,163,.85),3px 0 rgba(53,224,255,.85)}
 @media(max-width:900px){.mhome{grid-template-columns:minmax(0,1fr);gap:14px;padding:20px 14px}.mleft,.mright{grid-column:1}.mzz{display:none}.mhead{margin-bottom:150px}}
+
+.mlob{position:absolute;inset:0;z-index:2;pointer-events:none}
+.mlob>*{pointer-events:auto}
+.mlhead{position:absolute;left:50%;top:22px;transform:translateX(-50%);text-align:center;display:grid;gap:8px;pointer-events:none}
+.mtsm{font-size:clamp(20px,4vw,44px)}
+.mtag{position:absolute;top:0;left:max(16px,calc(50% - 360px));background:rgba(6,11,30,.85);border:2px solid #1f2d5c;border-top:0;padding:6px 16px 8px;display:grid;gap:2px;min-width:110px}
+.mtag small{font:10px Silkscreen,monospace;letter-spacing:.2em;color:#7d8bb8}
+.mtag b{font:22px Silkscreen,monospace;font-weight:400;color:#53d6ff;letter-spacing:.1em}
+.mtag.mtr{left:auto;right:max(70px,calc(50% - 360px))}.mtag.mtr b{color:#ff8ac9}
+#mlobl{position:absolute;inset:0;pointer-events:none}
+.lbn{position:absolute;transform:translateX(-50%);font:11px Silkscreen,monospace;color:#e6ecff;text-shadow:0 2px 0 #02030a;white-space:nowrap;text-align:center}
+.lbn i{display:block;font-style:normal;color:#ff8ac9;font-size:10px;letter-spacing:2px}
+.lbn.open{color:#3b4a7e}
+.mcodebox{position:absolute;right:16px;top:90px;width:300px}
+.mcodebox .mcode{font-size:40px;color:#53d6ff;text-align:left;text-shadow:0 0 14px rgba(83,214,255,.5)}
+.mlbot{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(620px,calc(100% - 32px));display:grid;gap:10px}
+.mlbot .mbig{min-height:70px;font-size:20px}
+.mlbot .mbig:disabled{opacity:.6;cursor:default;transform:none}
+.mlrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mlrow .sp{flex:1}
+#mwait{font:11px Silkscreen,monospace;letter-spacing:.12em;color:#7d8bb8}
+.msm{font:11px Silkscreen,monospace;letter-spacing:.12em;color:#cfd8ff;background:rgba(6,11,30,.85);border:2px solid #23336a;padding:8px 12px;cursor:pointer}
+.msm:hover{border-color:#53d6ff}
+.mmodal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:min(420px,calc(100% - 32px));box-shadow:0 0 0 2px #02030a,0 20px 60px rgba(0,0,0,.6)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 30px 70px 30px;align-items:center;gap:6px;border:2px solid #1f2d5c;padding:8px 10px}
+.srow span{font:11px Silkscreen,monospace;letter-spacing:.15em;color:#9aa3c7}
+.srow b{font:18px Silkscreen,monospace;font-weight:400;color:#53d6ff;text-align:center}
+.srow button{all:unset;cursor:pointer;color:#cfd8ff;font-size:16px;text-align:center;line-height:30px}
+.srow button:disabled{opacity:.25;cursor:default}
+#msetrows{display:grid;gap:6px}
+@media(max-width:900px){.mcodebox{position:absolute;right:auto;left:50%;transform:translateX(-50%);top:auto;width:min(300px,calc(100% - 32px));padding:10px}.mcodebox .mcode{font-size:28px}.mcodebox p,.mcodebox h3{display:none}.mtag.mtr{right:70px}.mtag{left:16px}.mlhead{top:64px}.mcodebox{bottom:200px}}
 </style>
 <section id="mp" hidden aria-label="Multiplayer">
   <canvas id="mc" aria-hidden="true"></canvas>
@@ -319,15 +350,25 @@ header .mbtn{width:44px;height:44px;background:var(--card);border:1px solid var(
       </section>
     </div>
   </div>
-  <div class="mpanel" id="mlobby" hidden>
-    <h2>ROOM</h2>
-    <div class="mcode" id="mcodebig"></div>
-    <p id="mhint">Friends open Liftoff, press Rocket Royale and enter this code. They need to be signed in to Claude.</p>
-    <ul id="mplayers"></ul>
-    <div class="mrow" id="mbotrow" hidden><button class="mb mb2" id="mbotless">− BOT</button><button class="mb mb2" id="mbotmore">+ BOT</button></div>
-    <button class="mb" id="mbegin" hidden>LAUNCH THE BATTLE</button>
-    <p id="mwait"></p>
+  <div class="mlob" id="mlobby" hidden>
+    <div class="mlhead"><h2 class="mtitle mtsm">ROCKET ROYALE</h2><div class="msub2">LOBBY</div></div>
+    <div class="mtag"><small>ROOM</small><b id="mcodetop">—</b></div>
+    <div class="mtag mtr"><small>PILOTS</small><b id="mcount">1/8</b></div>
+    <div id="mlobl"></div>
+    <aside class="mbox mcodebox"><h3>ROOM CODE <span></span></h3><div class="mcode" id="mcodebig"></div>
+      <p id="mhint" class="mtiny">Friends open Liftoff, press Rocket Royale and type this code under Join by code.</p>
+      <button class="mpink" id="minvite" type="button">COPY INVITE</button></aside>
+    <div class="mlbot">
+      <button class="mbig" id="mbegin">▼ LAUNCH THE BATTLE ▼</button>
+      <div class="mlrow"><span id="mwait"></span><span class="sp"></span><button class="msm" id="mhow2" type="button">HOW TO PLAY</button><button class="msm" id="mset" type="button">ROOM SETTINGS</button></div>
+    </div>
+    <ul id="mplayers" hidden></ul>
+    <div id="mbotrow" hidden><button id="mbotless">−</button><button id="mbotmore">+</button></div>
   </div>
+  <div class="mbox mmodal" id="msetp" hidden><h3>ROOM SETTINGS <span></span></h3><div id="msetrows"></div><p class="mtiny" id="msetnote"></p><button class="msm" id="msetx" type="button">DONE</button></div>
+  <div class="mbox mmodal" id="mhowp" hidden><h3>HOW TO PLAY <span></span></h3>
+    <ul class="mrules"><li><b>1</b>Everyone gets the same prompt.</li><li><b>2</b>Rarer answers fire missiles at rockets with more common ones.</li><li><b>3</b>Close in rarity to the shooter? You dodge.</li><li><b>4</b>Each hit costs a shield. No shields left, you're out.</li><li><b>5</b>After the sudden death round, nobody can dodge.</li><li><b>6</b>Last rocket flying wins.</li></ul>
+    <button class="msm" id="mhowx" type="button">GOT IT</button></div>
   <div class="mpanel" id="mover" hidden>
     <h2 id="mwin"></h2>
     <p id="mwins"></p>
@@ -2391,6 +2432,9 @@ $("status").textContent="Connecting to today's players…";
 const mp=$("mp"),mc=$("mc"),mx=mc.getContext("2d");
 const COLS=["#ff5a36","#4fb0ff","#35d0a5","#ffd166","#c58cff","#ff8ac9","#9be15d","#ff8a3d"];
 const HP=3,ROUNDS=10,ANS_MS=25000,HS_MS=3000,INTRO_MS=6000;
+const SDEF={hp:3,seats:8,t:25,sd:12};let mySet=(()=>{try{return Object.assign({},SDEF,JSON.parse(localStorage.getItem("liftoff-royale-set")||"{}"))}catch(e){return Object.assign({},SDEF)}})();
+function ST(){if(G&&G.set)return G.set;if(isHost)return mySet;const h=MR&&hostPeer(players());return Object.assign({},SDEF,(h&&h.presence.set)||{})}
+const hpMax=()=>ST().hp,ansMs=()=>ST().t*1000,sdR=()=>ST().sd||99;
 let mW=0,mH=0,mS=3,mraf=0,RM=null,MR=null,code="",G=null,gAt=0,lastG=null,isHost=false,hostT=0,hostI=0,mine=null,lastKey="",introT0=0,shots=[],hpShown={},booms=[],judging=false,tickI=0,hsI=0,names={};
 const mR=(c,x,y,w,h)=>{mx.fillStyle=c;mx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 const ms=r(1e9);function r(n){return Math.floor(Math.random()*n)}
@@ -2437,6 +2481,22 @@ function victorySong(){try{const n=[[523,0],[659,.14],[784,.28],[1047,.42],[784,
   [523,659,784,1047].forEach(f=>tone(f,1.15,1.6,"triangle",.07));for(let k=0;k<10;k++)tone(1800+Math.random()*1800,1.2+k*.09,.25,"sine",.03)}catch(e){}}
 const mRocks=Array.from({length:46},(_,i)=>{const side=i%4,u=Math.random();return{side,u,s:2+Math.floor(Math.random()*5),p:Math.random()*6.3,c:["#1a2550","#222f63","#151d40","#2a386f"][i%4]}});
 function mBlob(x,y,r,col){x=Math.round(x);y=Math.round(y);for(let dy=-r;dy<=r;dy++){const w=Math.round(Math.sqrt(r*r-dy*dy));mR(col,x-w,y+dy,w*2+1,1)}}
+const landT={};let lobKey="",lastLand=0;
+function padXY(i,n){const wide=innerWidth>=900,cx=(wide?(innerWidth-330)/2:innerWidth/2)/mS,ryp=wide?Math.min(130,innerHeight*.17):Math.min(110,innerHeight*.12),cy=(wide?Math.min(innerHeight*.55,innerHeight-200-ryp):innerHeight*.44)/mS,rx=Math.min(wide?320:innerWidth*.36,(wide?innerWidth-360:innerWidth)*.4)/mS,ry=ryp/mS;
+  if(n===2)return[cx+(i?1:-1)*rx*.6,cy];const a=-Math.PI/2+i*(Math.PI*2/n);return[cx+Math.cos(a)*rx,cy+Math.sin(a)*ry]}
+function mPads(now){const st=ST(),n=st.seats,list=players().slice(0,n),seen=new Set();let lab="";
+  for(let i=0;i<n;i++){const [x,y]=padXY(i,n),p=list[i],col=p?COLS[i%COLS.length]:null;
+    // floating asteroid landing pad
+    mx.globalAlpha=.3;mx.fillStyle="#000";mx.beginPath();mx.ellipse(x,y+14,16,3,0,0,Math.PI*2);mx.fill();mx.globalAlpha=1;
+    mx.fillStyle="#141b3e";mx.beginPath();mx.ellipse(x,y+3,16,7,0,0,Math.PI);mx.fill();mBlob(x-6,y+8,3,"#141b3e");mBlob(x+5,y+9,2,"#141b3e");
+    mx.fillStyle="#2a3566";mx.beginPath();mx.ellipse(x,y+2,16,5,0,0,Math.PI*2);mx.fill();mx.fillStyle="#38457c";mx.beginPath();mx.ellipse(x,y+1,13,3.4,0,0,Math.PI*2);mx.fill();
+    for(let k=0;k<4;k++){const on=p&&Math.floor(now/400+k)%2===0;mR(on?col:"#1d2650",x-12+k*8,y+4,2,1)}
+    if(p){seen.add(p.peer);if(!landT[p.peer]){landT[p.peer]=Math.max(now,lastLand+550);lastLand=landT[p.peer]}const k=Math.max(0,Math.min(1,(now-landT[p.peer])/2600)),e=1-Math.pow(1-k,3),ry=lerp(-40,y-13,e);
+      rocket(x,ry,col,false,k<1?2:0,false);if(k<1&&k>.75){mx.globalAlpha=(1-k)*3;for(let j=0;j<6;j++)mR("#cfd8ff",x-10+Math.random()*20,y-1-Math.random()*3,1,1);mx.globalAlpha=1}
+      if(k>=1)lab+=`<div class="lbn" style="left:${(x*mS).toFixed(0)}px;top:${((y+9)*mS).toFixed(0)}px">${esc(String(p.presence.nm).slice(0,14))}${p.sameTab?" (you)":""}<i>${"♥".repeat(st.hp)}</i></div>`}
+    else lab+=`<div class="lbn open" style="left:${(x*mS).toFixed(0)}px;top:${((y+9)*mS).toFixed(0)}px">OPEN</div>`}
+  for(const k in landT)if(!seen.has(k))delete landT[k];
+  if(lab!==lobKey){lobKey=lab;$("mlobl").innerHTML=lab}}
 function mHome(now,sleepy){
   // soft nebula
   for(const [fx,fy,r,c] of [[.25,.35,.5,"255,79,163"],[.78,.6,.55,"53,224,255"],[.5,.15,.4,"120,90,255"]]){const g=mx.createRadialGradient(fx*mW,fy*mH,0,fx*mW,fy*mH,r*Math.max(mW,mH));g.addColorStop(0,`rgba(${c},.10)`);g.addColorStop(1,`rgba(${c},0)`);mx.fillStyle=g;mx.fillRect(0,0,mW,mH)}
@@ -2448,6 +2508,7 @@ function mHome(now,sleepy){
   // drifting asteroids along the edges
   for(const r of mRocks){const b=Math.sin(now/2600+r.p)*2;let x,y;if(r.side===0){x=r.u*mW;y=mH-4-r.s-Math.abs(Math.sin(r.u*9))*mH*.05}else if(r.side===1){x=r.u*mW*.5+mW*.5;y=4+r.s}else if(r.side===2){x=3+r.s;y=r.u*mH}else{x=mW-3-r.s;y=r.u*mH*.8+mH*.2}mBlob(x,y+b,r.s,r.c);mR("#33457e",Math.round(x-r.s/2),Math.round(y+b-r.s/2),1,1)}
   // sleeping rocket, bobbing gently in the middle
+  if(!$("mlobby").hidden){mPads(now);return}
   if(!sleepy)return;let cy=mH*.5;if(innerWidth<900){const hb=document.querySelector("#mstart .mhead").getBoundingClientRect().bottom;cy=(hb+60)/mS}
   const bx=mW/2,by=cy+Math.sin(now/900)*3;mx.globalAlpha=.25;mx.fillStyle="#000";mx.beginPath();mx.ellipse(bx,cy+16,8,2,0,0,Math.PI*2);mx.fill();mx.globalAlpha=1;rocket(bx,by,"#ff5a36",false,0,false)}
 function mDraw(now){
@@ -2485,20 +2546,20 @@ function labels(now,P2){const box=$("mlab");if(!G||!Array.isArray(G.ord)||G.ph==
     el.style.display=ZT&&p!==winP&&ZT.z>.3?"none":"";el.classList.toggle("win",!!ZT&&p===winP);el.style.left=Math.max(80,Math.min(innerWidth-80,lx*mS))+"px";el.style.top=(ly*mS)+"px";
     const h=hpShown[p]??(G.hp?G.hp[p]:HP);el.classList.toggle("out",h<=0);el.style.color=colOf(p);
     el.children[0].textContent=nmOf(p)+(MR&&players().some(q=>q.peer===p&&q.sameTab)?" (you)":"");
-    el.children[1].textContent=ZT&&p===winP?"★ VICTORY ★":h<=0?"OUT":"♥".repeat(Math.max(0,h))+"♡".repeat(Math.max(0,HP-h));
+    el.children[1].textContent=ZT&&p===winP?"★ VICTORY ★":h<=0?"OUT":"♥".repeat(Math.max(0,h))+"♡".repeat(Math.max(0,hpMax()-h));
     const a=ans[p],bub=el.children[2];if(a){const T=a.t>=0?TIERS[Math.min(5,a.t)]:null;bub.style.display="";bub.style.color=T?T.col:"#8a90a8";bub.textContent=a.a?`${a.a} · ${T?T.name:"wrong"}`:"no answer"}else bub.style.display="none"})}
 // ---- host ----
 function setG(patch){const g=Object.assign({},G||{},patch,{v:(G?G.v:0)+1});G=g;gAt=performance.now();hostT=Date.now();MR.presence({g}).catch(()=>{});onG()}
 function newRound(){const rr=(G.r||0)+1,used=new Set(G.used||[]),rnd=rng(code+G.seed+"r"+rr);let pid=0;
   const pool=P.map((_,i)=>i).filter(i=>!P[i][4]&&!used.has(i));pid=pool[Math.floor(rnd()*pool.length)];
-  setG({ph:"round",r:rr,pid,left:HS_MS+ANS_MS,used:[...(G.used||[]),pid].slice(-60),res:null})}
+  setG({ph:"round",r:rr,pid,left:HS_MS+ansMs(),used:[...(G.used||[]),pid].slice(-60),res:null})}
 function resolve(){const list=players(),A=G.ord.filter(p=>(G.hp[p]||0)>0),T={},raw={},cnt={};
   for(const p of A){const q=list.find(x=>x.peer===p),a=q&&q.presence.a;if(a&&a.r===G.r&&typeof a.t==="number"&&a.t>=0&&typeof a.n==="string"){T[p]=Math.min(5,a.t|0);raw[p]=String(a.raw||a.n).slice(0,40);cnt[a.n]=(cnt[a.n]||0)+1;T["n"+p]=a.n}else{T[p]=-1;raw[p]=""}}
   for(const p of A)if(T[p]>=0&&cnt[T["n"+p]]>1)T[p]=Math.max(0,T[p]-1);
   const hp=Object.assign({},G.hp),rnd=rng(code+G.seed+"s"+G.r),sh=[];
   for(const s of [...A].sort((a,b)=>T[b]-T[a])){if(T[s]<0)continue;const k=T[s]>=4?2:1;
     for(let m=0;m<k;m++){const c=A.filter(p=>p!==s&&T[p]<T[s]&&hp[p]>0);if(!c.length)break;const inc=p=>sh.filter(x=>x.to===p).length,mi=Math.min(...c.map(inc)),c2=c.filter(p=>inc(p)===mi),lo=Math.min(...c2.map(p=>T[p])),cc=c2.filter(p=>T[p]===lo),to=cc[Math.floor(rnd()*cc.length)];
-      const dodge=G.r<12&&T[to]>=0&&T[to]>=T[s]-1;if(!dodge)hp[to]=Math.max(0,hp[to]-1);sh.push({f:s,to,hit:!dodge})}}
+      const dodge=G.r<sdR()&&T[to]>=0&&T[to]>=T[s]-1;if(!dodge)hp[to]=Math.max(0,hp[to]-1);sh.push({f:s,to,hit:!dodge})}}
   const ans={};for(const p of A)ans[p]={a:raw[p],t:T[p]};
   const alive=G.ord.filter(p=>hp[p]>0).length,over=alive<=1;
   setG({ph:"reveal",res:{ans,shots:sh},hp,over,left:2600+sh.length*1300+1800})}
@@ -2506,17 +2567,17 @@ function hostCheck(){if(!isHost||!G)return;const el=Date.now()-hostT;
   if(G.ph==="intro"&&el>=INTRO_MS)newRound();
   else if(G.ph==="round"){const list=players(),A=G.ord.filter(p=>(G.hp[p]||0)>0);
     const done=A.every(p=>{const q=list.find(x=>x.peer===p);return !q||(q.presence.a&&q.presence.a.r===G.r)});
-    if(done&&el>HS_MS||el>=HS_MS+ANS_MS+1500)resolve()}
+    if(done&&el>HS_MS||el>=HS_MS+ansMs()+1500)resolve()}
   else if(G.ph==="reveal"&&el>=G.left){if(G.over)setG({ph:"over"});else newRound()}}
 // ---- everyone ----
 function onG(){const key=G.v;if(key===lastKey)return;lastKey=key;lastG=G;
   for(const p of G.ord||[])if(!names[p]){const q=players().find(x=>x.peer===p);if(q)names[p]=q.presence.nm}
-  const ph=G.ph;$("mstart").hidden=true;$("mlobby").hidden=ph!=="lobby";$("mover").hidden=ph!=="over";$("mcard").hidden=!(ph==="round"||ph==="reveal");
+  const ph=G.ph;$("mstart").hidden=true;$("mlobby").hidden=ph!=="lobby";if(ph!=="lobby"){$("msetp").hidden=true;$("mhowp").hidden=true}$("mover").hidden=ph!=="over";$("mcard").hidden=!(ph==="round"||ph==="reveal");
   $("mround").textContent=G.r?String(G.r):"—";
   if(ph!=="round"){$("mbar").hidden=true;$("mready").hidden=true;clearInterval(tickI);clearInterval(hsI)}
   if(ph==="lobby"){shots=[];hpShown={};renderLobby()}
   if(ph==="intro"){introT0=performance.now();egg=Math.random()<.75?{t:["jupiter","saturn","whale","astronaut","ufo"][Math.floor(Math.random()*5)],side:Math.random()<.5}:null;shots=[];hpShown={};booms=[];try{sfx.launch(3)}catch(e){}}
-  if(ph==="round"){shots=[];hpShown=Object.assign({},G.hp);mine=null;const p=P[G.pid];$("mcat").textContent=G.r>=12?`SUDDEN DEATH · NO DODGING · ROUND ${G.r}`:`${p[2]} · ROUND ${G.r}`;$("mprompt").textContent=p[0];startRound()}
+  if(ph==="round"){shots=[];hpShown=Object.assign({},G.hp);mine=null;const p=P[G.pid];$("mcat").textContent=G.r>=sdR()?`SUDDEN DEATH · NO DODGING · ROUND ${G.r}`:`${p[2]} · ROUND ${G.r}`;$("mprompt").textContent=p[0];startRound()}
   if(ph==="reveal"){const base=performance.now()+2200;shots=(G.res&&G.res.shots||[]).map((s,i)=>Object.assign({},s,{dodge:!s.hit,t0:base+i*1300}));
     shots.forEach(s=>setTimeout(()=>{try{tone(300,0,.4,"sawtooth",.06,900)}catch(e){}},s.t0-performance.now()));try{sfx.mile()}catch(e){}}
   winP=null;$("mover").classList.remove("gold");
@@ -2550,8 +2611,22 @@ async function submit(final){if(!G||G.ph!=="round"||mine||judging||!amIn())retur
   if(!j.ok){if(final){lockIn({r:r0,n:"",raw:v.slice(0,40),t:-1});return}$("mgo").disabled=false;$("mmsg").textContent=j.msg+" Try another.";$("mans").select();try{tone(200,0,.2,"square",.05,140)}catch(e){}return}
   lockIn({r:r0,n:j.n,raw:j.raw,t:j.t})}
 $("mf").addEventListener("submit",e=>{e.preventDefault();submit(false)});
-function renderLobby(){const list=players();$("mplayers").innerHTML=list.map((p,i)=>`<li><i style="background:${COLS[i%COLS.length]}"></i>${esc(String(p.presence.nm).slice(0,14))}${p.sameTab?" (you)":""}<em>${hostPeer(list)===p?"host":""}</em></li>`).join("");
-  $("mbegin").hidden=!isHost;$("mbegin").disabled=list.length<2;$("mwait").textContent=botMode?`You vs ${list.length-1} bot${list.length>2?"s":""}. Bots play from a list of real answers, from common to obscure.`:isHost?(list.length<2?"Waiting for at least one friend…":`${list.length} pilots ready.`):"Waiting for the host to launch…";$("mcodebig").textContent=botMode?"VS BOTS":code}
+function renderLobby(){const list=players(),st=ST(),n=list.length,seated=Math.min(n,st.seats);
+  $("mplayers").innerHTML="";$("mcount").textContent=`${seated}/${st.seats}`;$("mcodetop").textContent=botMode?"BOTS":code;$("mcodebig").textContent=botMode?"VS BOTS":code;
+  $("mhint").textContent=botMode?"Practice room. Add or remove bots in Room settings.":"Friends open Liftoff, press Rocket Royale and type this code under Join by code.";$("minvite").hidden=botMode;
+  const b=$("mbegin");b.hidden=false;b.disabled=!isHost||seated<2;b.textContent=isHost?(seated<2?"WAITING FOR PILOTS…":"▼ LAUNCH THE BATTLE ▼"):"WAITING FOR THE HOST…";
+  $("mwait").textContent=`${seated} READY · ${Math.max(0,st.seats-n)} OPEN`+(n>st.seats?` · ${n-st.seats} WATCHING`:"");$("mset").textContent=isHost?"ROOM SETTINGS":"VIEW SETTINGS";
+  if(!$("msetp").hidden)drawSet()}
+const SROWS=[["SHIELDS","hp",1,6,1],["SEATS","seats",2,8,1],["ANSWER TIME","t",10,45,5],["SUDDEN DEATH FROM ROUND","sd",3,21,1]];
+function drawSet(){const st=ST(),ed=isHost&&!(G&&G.ph&&G.ph!=="lobby");let h=SROWS.map(([lb,k,lo,hi])=>{const v=st[k],show=k==="t"?v+"s":k==="sd"&&v>20?"OFF":v;return`<div class="srow"><span>${lb}</span><button data-k="${k}" data-d="-1" ${!ed||v<=lo?"disabled":""}>◀</button><b>${show}</b><button data-k="${k}" data-d="1" ${!ed||v>=hi?"disabled":""}>▶</button></div>`}).join("");
+  if(botMode&&MR&&MR.botCount){const bc=MR.botCount();h+=`<div class="srow"><span>BOTS</span><button data-k="bots" data-d="-1" ${bc<=1?"disabled":""}>◀</button><b>${bc}</b><button data-k="bots" data-d="1" ${bc>=7?"disabled":""}>▶</button></div>`}
+  $("msetrows").innerHTML=h;$("msetnote").textContent=ed?"You're the host. Changes apply when you launch.":isHost?"Settings are locked during a battle.":"Only the host can change these."}
+$("msetrows").addEventListener("click",e=>{const bt=e.target.closest("button[data-k]");if(!bt||bt.disabled)return;const k=bt.dataset.k,d=+bt.dataset.d;
+  if(k==="bots"){if(MR&&MR.setBots)MR.setBots(MR.botCount()+d)}else{const row=SROWS.find(x=>x[1]===k);mySet[k]=Math.max(row[2],Math.min(row[3],mySet[k]+d*row[4]));try{localStorage.setItem("liftoff-royale-set",JSON.stringify(mySet))}catch(e){}if(MR)MR.presence({set:mySet}).catch(()=>{})}
+  try{sfx.click()}catch(e){}drawSet();renderLobby()});
+$("mset").addEventListener("click",()=>{$("mhowp").hidden=true;$("msetp").hidden=false;drawSet()});$("msetx").addEventListener("click",()=>{$("msetp").hidden=true});
+$("mhow2").addEventListener("click",()=>{$("msetp").hidden=true;$("mhowp").hidden=false});$("mhowx").addEventListener("click",()=>{$("mhowp").hidden=true});
+$("minvite").addEventListener("click",async()=>{const t=`Join my Liftoff Rocket Royale room: ${code}\n${location.href.split("#")[0]}`;try{await navigator.clipboard.writeText(t);$("minvite").textContent="COPIED!"}catch(e){$("minvite").textContent=code}setTimeout(()=>{$("minvite").textContent="COPY INVITE"},1600)});
 function sync(){if(!MR)return;const list=players();for(const p of list)names[p.peer]=p.presence.nm;const hp=hostPeer(list);isHost=!!hp&&hp.sameTab;
   const g=hp&&hp.presence.g;if(g&&typeof g.v==="number"&&Array.isArray(g.ord||[])){if(!G||g.v>G.v||(!isHost&&g.v!==G.v)){G=g;gAt=performance.now()-0;onG()}}
   else if(isHost&&lastG&&lastG.ph!=="lobby"&&lastG.ph!=="over"&&(!g)){G=lastG;setG({});}
@@ -2627,19 +2702,19 @@ async function enter(c,create,bots){const nm=$("mname").value.trim().slice(0,14)
       $("merr").textContent=ty==="noroom"?"No room with that code. Check the letters, or ask the host to create it again.":ty==="load"?"Couldn't load the multiplayer service. Check your connection.":"Couldn't connect to the room. Try again; some school or work networks block direct connections.";return}}
     if(!ok)return}}
   code=c;G=null;lastG=null;lastKey="";$("merr").textContent="";$("mroom").textContent=c;$("mcodebig").textContent=c;
-  await MR.presence({nm,host:create?Date.now():0,a:null,g:null}).catch(()=>{});
+  await MR.presence({nm,host:create?Date.now():0,a:null,g:null,set:create?mySet:null}).catch(()=>{});
   MR.onPeers(()=>sync(),()=>{$("mwait").textContent="Lost the connection to the room."});
-  $("mstart").hidden=true;$("mlobby").hidden=false;$("mbotrow").hidden=!bots;$("mhint").hidden=!!bots;$("mroom").textContent=bots?"BOTS":c;renderLobby();clearInterval(hostI);hostI=setInterval(()=>{sync();hostCheck()},300)}
+  $("mstart").hidden=true;$("mlobby").hidden=false;$("mhint").hidden=!!bots;$("mroom").textContent=bots?"BOTS":c;renderLobby();clearInterval(hostI);hostI=setInterval(()=>{sync();hostCheck()},300)}
 $("mcreate").addEventListener("click",()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ";enter(Array.from({length:4},()=>A[r(A.length)]).join(""),true)});
 $("mbots").addEventListener("click",()=>enter("BOTS",true,true));
 $("mbotless").addEventListener("click",()=>{if(MR&&MR.setBots){MR.setBots(MR.botCount()-1);sfx.click()}});
 $("mbotmore").addEventListener("click",()=>{if(MR&&MR.setBots){MR.setBots(MR.botCount()+1);sfx.click()}});
 $("mjoin").addEventListener("click",()=>{const c=$("mcodein").value.toUpperCase().replace(/[^A-Z]/g,"");if(c.length!==4){$("merr").textContent="Codes are 4 letters.";return}enter(c,false)});
-$("mbegin").addEventListener("click",()=>{if(!isHost)return;const list=players().slice(0,8),ord=list.map(p=>p.peer),hp={};ord.forEach(p=>hp[p]=HP);
-  setG({ph:"intro",ord,hp,r:0,used:(G&&G.used)||[],seed:r(1e9),res:null,over:false,left:INTRO_MS});MR.presence({a:null}).catch(()=>{})});
+$("mbegin").addEventListener("click",()=>{if(!isHost)return;const set=Object.assign({},mySet),list=players().slice(0,set.seats),ord=list.map(p=>p.peer),hp={};ord.forEach(p=>hp[p]=set.hp);
+  setG({ph:"intro",ord,hp,set,r:0,used:(G&&G.used)||[],seed:r(1e9),res:null,over:false,left:INTRO_MS});MR.presence({a:null}).catch(()=>{})});
 $("magain").addEventListener("click",()=>{if(isHost)setG({ph:"lobby",ord:null,r:0,res:null})});
 function quit(){clearInterval(hostI);clearInterval(tickI);clearInterval(hsI);if(MR){MR.leave().catch(()=>{});MR=null}G=null;mp.hidden=true;cancelAnimationFrame(mraf);
-  $("mstart").hidden=false;$("mlobby").hidden=true;$("mover").hidden=true;$("mcard").hidden=true;$("mbar").hidden=true;$("mready").hidden=true;$("mlab").innerHTML="";
+  $("mstart").hidden=false;$("mlobby").hidden=true;$("msetp").hidden=true;$("mhowp").hidden=true;$("mover").hidden=true;$("mcard").hidden=true;$("mbar").hidden=true;$("mready").hidden=true;$("mlab").innerHTML="";
   const it=$("intro");it.hidden=false;document.body.style.overflow="hidden"}
 $("mquit").addEventListener("click",quit);
 $("mRoyale").addEventListener("click",()=>$("iMulti").click());$("mleave").addEventListener("click",quit);
