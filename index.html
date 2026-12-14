@@ -11,6 +11,9 @@
 <style>
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 #mp #mleave{z-index:9}
+#mp #mmus{position:absolute;top:12px;right:66px;z-index:9;width:auto;white-space:nowrap;font:11px Silkscreen,monospace;letter-spacing:.12em;padding:0 12px}
+#mp:not(:has(#mstart:not([hidden]))):not(:has(#mlobby:not([hidden]))) #mmus{display:none}
+@media(max-width:900px){#mp #mmus{top:auto;bottom:12px;right:12px}}
 :root{color-scheme:dark;--bg:#06081a;--ink:#eef1ff;--mute:#9aa3c7;--card:#10142e;--line:#252b55;--flame:#ff5a36;--moon:#f4efe0;--sky:#4fb0ff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -312,6 +315,7 @@ header .mbtn{width:44px;height:44px;background:var(--card);border:1px solid var(
   <div id="megg" hidden></div>
   <div class="mtop"><div class="hbox"><small>ROOM</small><b id="mroom">—</b></div><div class="hbox"><small>ROUND</small><b id="mround">—</b></div></div>
   <button class="gbtn mx" id="mleave" aria-label="Leave multiplayer">✕</button>
+  <button class="gbtn" id="mmus" type="button" aria-pressed="true">♪ MUSIC ON</button>
   <div id="mcard" hidden><small id="mcat"></small><h2 id="mprompt"></h2></div>
   <div id="mready" class="mready" hidden></div>
   <div id="mbar" hidden>
@@ -2675,6 +2679,33 @@ function mHome(now,sleepy){
   if(!$("mlobby").hidden){mPads(now);return}
   if(!sleepy)return;let cy=mH*.5;if(innerWidth<900){const hb=document.querySelector("#mstart .mhead").getBoundingClientRect().bottom;cy=(hb+60)/mS}
   const bx=mW/2,by=cy+Math.sin(now/900)*3;mx.globalAlpha=.25;mx.fillStyle="#000";mx.beginPath();mx.ellipse(bx,cy+16,8,2,0,0,Math.PI*2);mx.fill();mx.globalAlpha=1;rocket(bx,by,"#ff5a36",false,0,false,mySkin)}
+// ===== Lobby music: a looping space-synth tune, made live with Web Audio =====
+const lobbyMusic=(()=>{let on=false,bus=null,step=0,next=0,timer=0,want=(()=>{try{return localStorage.getItem("liftoff-music")!=="0"}catch(e){return true}})();
+  const BPM=104,S16=60/BPM/4,mid=n=>440*Math.pow(2,(n-69)/12);
+  // A minor, i–VI–III–VII then i–iv–VI–V for the second half: 8 bars, looped
+  const CH=[[57,60,64],[53,57,60],[60,64,67],[55,59,62],[57,60,64],[50,53,57],[53,57,60],[52,56,59]];
+  const LEAD=[[76,0],[0,0],[74,0],[72,0],[0,0],[71,0],[72,0],[74,0],[72,0],[0,0],[69,0],[0,0],[67,0],[0,0],[69,0],[0,0]];
+  function build(a){const g=a.createGain();g.gain.value=0;const lp=a.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
+    const d=a.createDelay(1);d.delayTime.value=S16*3;const fb=a.createGain();fb.gain.value=.32;const wet=a.createGain();wet.gain.value=.28;d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(lp);
+    lp.connect(g);g.connect(a.destination);return{g,lp,d}}
+  function note(a,f,t,dur,type,vol,dest,dly){const o=a.createOscillator(),e=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vol,t+.012);e.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(e);e.connect(dest);if(dly)e.connect(bus.d);o.start(t);o.stop(t+dur+.05)}
+  function pad(a,f,t,dur){const o=a.createOscillator(),o2=a.createOscillator(),e=a.createGain(),f1=a.createBiquadFilter();o.type="sawtooth";o2.type="sawtooth";o.frequency.value=f;o2.frequency.value=f*1.006;f1.type="lowpass";f1.frequency.setValueAtTime(500,t);f1.frequency.linearRampToValueAtTime(1300,t+dur*.5);f1.frequency.linearRampToValueAtTime(600,t+dur);
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.035,t+.4);e.gain.setValueAtTime(.035,t+dur-.3);e.gain.linearRampToValueAtTime(0,t+dur);o.connect(f1);o2.connect(f1);f1.connect(e);e.connect(bus.lp);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05)}
+  function noise(a,t,dur,vol,hp){const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type="highpass";f.frequency.value=hp;const e=a.createGain();e.gain.value=vol;s.connect(f);f.connect(e);e.connect(bus.lp);s.start(t)}
+  function kick(a,t){const o=a.createOscillator(),e=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.16);e.gain.setValueAtTime(.32,t);e.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(e);e.connect(bus.lp);o.start(t);o.stop(t+.25)}
+  function play(a,i,t){const bar=Math.floor(i/16)%8,s=i%16,ch=CH[bar],second=Math.floor(i/128)%2===1;
+    if(s===0)ch.forEach(n=>pad(a,mid(n),t,S16*16));
+    if(s%2===0)note(a,mid(ch[0]-24+(s%4===2?12:0)),t,S16*1.6,"triangle",.11,bus.lp);
+    const arp=[0,1,2,1,2,0,1,2][s%8];note(a,mid(ch[arp]+12+(s>=8?12:0)),t,S16*.9,"square",.022,bus.lp,true);
+    if(second){const l=LEAD[(i%32)>>1];if(l&&l[0]&&i%2===0)note(a,mid(l[0]-(bar%2?2:0)),t,S16*3.2,"triangle",.05,bus.lp,true)}
+    if(s===0||s===8||(s===14&&bar%2))kick(a,t);if(s===4||s===12)noise(a,t,.16,.07,1500);if(s%2===1)noise(a,t,.03,.04,7000)}
+  function tick(){const a=ac;if(!a||!on)return;while(next<a.currentTime+.25){play(a,step,next);step++;next+=S16}}
+  function start(){const a=A();if(!a||on)return;if(!bus)bus=build(a);on=true;next=a.currentTime+.08;bus.g.gain.cancelScheduledValues(a.currentTime);bus.g.gain.setValueAtTime(bus.g.gain.value,a.currentTime);bus.g.gain.linearRampToValueAtTime(.55,a.currentTime+1.5);clearInterval(timer);timer=setInterval(tick,60);tick()}
+  function stop(){if(!on)return;on=false;clearInterval(timer);if(ac&&bus){bus.g.gain.cancelScheduledValues(ac.currentTime);bus.g.gain.setValueAtTime(bus.g.gain.value,ac.currentTime);bus.g.gain.linearRampToValueAtTime(0,ac.currentTime+.6)}}
+  function paint(){const b=$("mmus");if(b){b.textContent=want?"♪ MUSIC ON":"♪ MUSIC OFF";b.setAttribute("aria-pressed",String(want))}}
+  return{set(x){x=x&&want&&!muted;if(x)start();else stop()},toggle(){want=!want;try{localStorage.setItem("liftoff-music",want?"1":"0")}catch(e){}paint();if(!want)stop()},paint}})();
+$("mmus").addEventListener("click",()=>lobbyMusic.toggle());lobbyMusic.paint();
+setInterval(()=>lobbyMusic.set(!mp.hidden&&!document.hidden&&(!$("mstart").hidden||!$("mlobby").hidden)),300);
 function mDraw(now){
   let t=1;const ord=G&&Array.isArray(G.ord)?G.ord:[];
   if(G&&G.ph==="intro")t=Math.min(1,(now-introT0)/INTRO_MS);
