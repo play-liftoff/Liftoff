@@ -113,7 +113,7 @@ header .mbtn{width:44px;height:44px;background:var(--card);border:1px solid var(
       <p>Everyone gets the same seven prompts today. You have 27 seconds to type one answer for each. If your fuel runs out, that prompt scores nothing.</p>
       <p>The fewer players who give your answer, the higher your rocket climbs: clouds, stratosphere, orbit, maybe the Moon.</p>
       <p>Find an answer almost nobody would ever think of, and you hit a <b>Singularity</b>: the rarest level there is.</p>
-      <p>Unusual answers are checked with Claude to keep things fair. Your browser asks permission once, and each check counts toward your own Claude usage.</p>
+      <p>Every prompt has a list of accepted answers, each with a fixed rarity. Answers that aren't on the list don't count, so try another.</p>
     </div>
     <button class="big" id="begin">▲ BEGIN ASCENT ▲</button>
     <div class="irow"><span id="streak"></span><button class="sm" id="iMulti">ROCKET ROYALE ⚔</button><button class="sm" id="iArch" aria-expanded="false">ARCHIVE ↺</button><button class="sm" id="iPractice">PRACTICE ∞</button></div>
@@ -566,7 +566,7 @@ footer .wrap{padding-block:18px}
 </style>
 <section class="how"><div class="wrap">
   <h2>The rarer the answer, the higher the climb</h2>
-  <p>Each answer is scored by how many of today's other players gave the same one. Until at least ten people have played a day, and in practice runs, rarity is estimated instead: common answers come from a built-in list, and anything else is checked by Claude, which turns down answers that don't fit and estimates how rare the rest are.</p>
+  <p>Each answer is scored by how many of today's other players gave the same one. Until at least ten people have played a day, and in practice runs, rarity is estimated instead: every prompt has a built-in list of accepted answers, each with a fixed rarity. Anything that isn't on the list is turned down.</p>
   <div class="tiers" id="tiers"></div>
 </div></section>
 <footer><div class="wrap">New prompts at midnight, your local time. Practice is endless: prompts keep coming until you land, and they don't count toward the daily board.</div></footer>
@@ -1774,7 +1774,8 @@ const P=[];{let c="",since="";for(const l of CATALOG.split("\n")){if(!l.trim())c
 // Generated prompts: built from patterns where every combination has real answers. Added from GEN_START, so earlier days never change.
 // Never reorder or edit these lists' existing entries (that would change past days); only append.
 const GEN_START="2026-12-14";
-{const G=(q,c)=>P.push([q,{},c,GEN_START,true]),cap=s=>s[0].toUpperCase()+s.slice(1);
+// Turned off: only prompts with a full answer list are played, so every answer can be checked against it.
+{const G=()=>{},cap=s=>s[0].toUpperCase()+s.slice(1);
  const LET=[["a country","ABCDEFGHIJKLMNPRSTUVZ"],["an animal","ABCDEFGHIJKLMNOPQRSTVWYZ"],["a food or dish","ABCDEFGHIJKLMNOPQRSTUVWYZ"],["a city anywhere in the world","ABCDEFGHIJKLMNOPQRSTUVWYZ"],["a job or profession","ABCDEFGHJLMNPRSTVW"],["a part of the body","ABCEFGHKLNPSTW"],["a musical instrument","ABCDFGHKLMOPSTUVX"],["a sport or game","ABCDFGHJKLMPRSTVW"],["a fruit","ABCDFGHJKLMNOPQRTUW"],["a vegetable","ABCEGKLMOPRSTYZ"],["a verb","ABCDEFGHIJKLMNOPQRSTUVWYZ"],["an adjective","ABCDEFGHIJKLMNOPQRSTUVWYZ"],["an emotion or feeling","ABCDEFGHJLMNPRSTWZ"],["a famous scientist (by last name)","ABCDEFGHKLMNPRSTW"],["a movie title","ABCDEFGHIJKLMNOPRSTUVWZ"],["a brand or company","ABCDEFGHIJKLMNOPRSTUVWXYZ"],["something in a kitchen","BCDFGKLMOPRSTW"],["a tree or plant","ABCDEFHIJLMOPRSTWY"],["a bird","ABCDEFGHKLMNOPQRSTVW"],["a river","ACDEGHIJLMNORSTVYZ"],["a mythical creature or god","ACDGHKMNOPSTZ"],["a chemical element","ABCFGHIKLMNOPRSTUXYZ"],["a dog breed","ABCDGHJLMNPRSTWY"],["a dance style","BCFHJLMPRSTWZ"],["a famous painter (by last name)","BCDGHKMPRVW"],["a TV show","ABCDFGHLMOPRSTW"],["a cheese","BCEFGHMPRS"],["a language","ABCDEFGHIJKLMNPRSTUVWYZ"],["a piece of clothing","BCDGHJKLMPRSTUVW"],["a planet, moon or star","ACDEGIJMNOPRSTUV"]];
  for(const [w,ls] of LET)for(const l of ls)G(`${cap(w)} that starts with ${l}`,"Letters");
  for(const [w,ls] of [["a country","ADEILNORSTUY"],["an animal","ADEHKLNORSTXY"],["a food or dish","ADEHIOSTY"],["a city","ADEIKLNORSY"]])for(const l of ls)G(`${cap(w)} that ends in ${l}`,"Letters");
@@ -1813,6 +1814,14 @@ const BTS=[.3,.15,.06,.025,.008,0],BK={},BKR={};
 {for(const l of BANK.split("\n")){const j=l.indexOf("|");if(j<0)continue;const q=l.slice(0,j),m={},rw={};for(const x of l.slice(j+1).split(",")){const k=x.lastIndexOf(":");if(k<1)continue;const t=+x.slice(k+1).trim(),a=x.slice(0,k).replace(/"/g,"").trim(),n=norm(a);if(!(t>=0&&t<=5)||!n||n in m)continue;m[n]=BTS[t];rw[n]=a}BK[q]=m;BKR[q]=rw}}
 const bankOf=pid=>BK[P[pid][0]]||{},bankRaw=(pid,n)=>(BKR[P[pid][0]]||{})[n]||n;
 const JOKES=new Set(["ur mom","your mom","ur mum","your mum","yo mama","yo momma","ur dad","your dad","ur mother","your mother","idk","i dont know","i don t know","dunno","no idea","nothing","something","anything","everything","none","no","yes","lol","lmao","bruh","skip","pass","test","asdf","hi","hello","ok","okay","yeah","nope","me","you","him","her","them","it","this","that","stuff","thing","whatever","who care","idc","69","420","sus","among u","poop","pee","fart","butt"]);
+// slurs and crude words: checked on a leetspeak-decoded copy, with and without spaces
+const LEET={"0":"o","1":"i","!":"i","|":"i","3":"e","4":"a","@":"a","5":"s","$":"s","7":"t","+":"t","8":"b","9":"g","6":"g"};
+const BAD_IN=/n+[iy]+[gq]{2,}(e+r|a+|u+h|ah|az|uz|ur|ers|as)|f+a+g{2,}(o+t|i+t|e+t)|c+u+n+t|f+u+c+k|f+u+k+(e+r|i+n)|m+o+t+h+e+r+f|s+h+i+t(?!ake)|b+i+t+c+h|w+h+o+r+e|r+e+t+a+r+d|t+r+a+n+n+(y|i+e)|w+e+t+b+a+c+k|b+e+a+n+e+r|r+a+g+h+e+a+d|t+o+w+e+l+h+e+a+d|s+a+n+d+n+i+g|p+o+r+n|d+i+l+d+o|p+e+n+i+s|v+a+g+i+n+a|d+i+c+k+h+e+a+d|c+o+c+k+s+u+c+k|j+e+r+k+o+f+f|m+a+s+t+u+r+b|s+l+u+t|r+a+p(e+d|i+s+t)|k+k+k|h+e+i+l+h+i+t+l+e+r|s+i+e+g+h+e+i+l/;
+const BAD_WORD=/^(fag|fags|faggy|kike|kikes|chink|chinks|gook|gooks|spic|spics|spick|coon|coons|paki|pakis|dyke|dykes|nig|nigs|nigga|niga|negro|negroes|honky|gyp|tranny|retard|retards|cum|cock|cocks|ass|asses|arse|tit|tits|titty|boob|boobs|pussy|twat|wank|wanker|prick|bastard|crap|piss|rape|nazi|nazis|isis|jizz|semen|anal|anus|scrotum|testicle|nipple|nipples|horny|sexy|nude|nudes|hentai|milf|incel|thot)$/;
+const isBad=raw=>{const t=String(raw).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[0-9!|@$+]/g,c=>LEET[c]||c),words=t.split(/[^a-z]+/).filter(Boolean),sq=words.join("");
+  const runs=[],cur=[];for(const w of words){if(w.length<=2)cur.push(w);else{if(cur.length>1)runs.push(cur.join(""));cur.length=0}}if(cur.length>1)runs.push(cur.join(""));
+  const OK=/scunthorpe|shiitake|shitake|shishito|matsushita|penistone|brainfuck|bullshit|hancock|cocktail|peacock|grape/;
+  return words.concat(runs).some(w=>(BAD_IN.test(w)&&!OK.test(w))||BAD_WORD.test(w))};
 const isJoke=n=>JOKES.has(n)||/^(ur|your|yo) (mom|mum|mama|momma|dad|mother)\b/.test(n);
 const FALLBACK=.12; // unknown answers when they can't be checked: a modest Cloud layer
 const ymd=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
@@ -1841,7 +1850,7 @@ function pick(dt){
     if(!schedule[s]){const rank=f=>P.map((_,i)=>i).filter(i=>P[i][3]<=s&&!used.has(i)&&f(i)).map(i=>[rng(s+"|"+P[i][0])(),i]).sort((a,b)=>a[0]-b[0]).map(e=>e[1]);
       let main=rank(i=>!P[i][4]),gen=rank(i=>P[i][4]&&FRIENDLY(i));
       if(main.length+gen.length<N){used.clear();main=rank(i=>!P[i][4]);gen=rank(i=>P[i][4])}
-      const out=[],seen=new Set();for(const i of main){if(seen.has(P[i][2]))continue;seen.add(P[i][2]);out.push(i);if(out.length===N-1)break}
+      const out=[],seen=new Set();for(const i of main){if(seen.has(P[i][2]))continue;seen.add(P[i][2]);out.push(i);if(out.length===(gen.length?N-1:N))break}
       for(const i of main)if(out.length<N-1&&!out.includes(i))out.push(i);
       const g=gen.filter(i=>!out.includes(i));out.splice(Math.min(3,out.length),0,...g.slice(0,N-out.length));
       for(const i of main)if(out.length<N&&!out.includes(i))out.push(i);
@@ -1984,10 +1993,12 @@ $("f").addEventListener("submit",async e=>{e.preventDefault();
   if(hold){leaveHold();return}
   let raw=$("ans").value.trim(),n=norm(raw);if(!n||isDone()||$("launch").disabled)return;
   if(!looksLikeWord(n))return nope("That doesn't look like a word.");
+  if(isBad(raw)&&!(n in P[ids[answers.length]][1])&&!(n in bankOf(ids[answers.length])))return nope("That word isn't allowed in Liftoff.");
   if(isJoke(n)&&!(n in P[ids[answers.length]][1])&&!(n in bankOf(ids[answers.length])))return nope("Nice try. That's not an answer to this prompt.");
   const i=answers.length,common=P[ids[i]][1],bank=bankOf(ids[i]),typed=raw;
   let est=null;
   if(!(n in common)&&!(n in bank)){const fz=closeTo(n,Object.keys(common))||closeTo(n,Object.keys(bank));if(fz){n=fz;raw=fz in common?fz:bankRaw(ids[i],fz)}}
+  if(!(n in common)&&!(n in bank)){$("ans").focus();return nope(`“${raw}” isn't on our answer list for this one.`)}
   if(!(n in common)&&!(n in bank)){busy(true);$("flash").textContent="Mission control is checking your answer…";est=await check(P[ids[i]][0],raw,common);busy(false);
     if(est&&!est.valid){$("ans").focus();return nope(`“${raw}” doesn't fit “${P[ids[i]][0]}”.`)}
     if(est&&typeof est.canonical==="string"&&est.canonical.trim()){const c=est.canonical.trim().slice(0,40),cn=norm(c);if(cn&&looksLikeWord(cn)){raw=c;n=cn;if(n in common||n in bank)est=null}}}
@@ -2020,7 +2031,7 @@ function agg(i){
   const ps=[];for(const p of plays){if(p.id===me)continue;const t=dayEntry(p);if(t)ps.push(t)}
   ps.push({answers:answers.map(a=>a.n),raws:answers.map(a=>a.raw),tiers:answers.map(a=>a.tier)});
   const g={};let total=0;
-  for(const t of ps){const n=t.answers[i];if(typeof n!=="string")continue;total++;const k=n||"__miss";
+  for(const t of ps){const n=t.answers[i];if(typeof n!=="string"||(n&&!(n in P[ids[i]][1])&&!(n in bankOf(ids[i]))&&(isBad(n)||(Array.isArray(t.raws)&&typeof t.raws[i]==="string"&&isBad(t.raws[i])))))continue;total++;const k=n||"__miss";
     const raw=n?((Array.isArray(t.raws)&&typeof t.raws[i]==="string")?t.raws[i]:n):"(no answer)";
     const tier=n?((Array.isArray(t.tiers)&&TC[t.tiers[i]])?TC[t.tiers[i]].name:null):"Out of fuel";
     const e=g[k]||(g[k]={n,raw,count:0,tiers:{}});e.count++;if(tier)e.tiers[tier]=(e.tiers[tier]||0)+1}
@@ -2377,8 +2388,10 @@ function startRound(){clearInterval(tickI);clearInterval(hsI);const dl=gAt+G.lef
 function lockIn(a){mine=a;MR.presence({a}).catch(()=>{});$("mans").disabled=true;$("mgo").disabled=true;
   $("mmsg").innerHTML=a.t>=0?`Locked in: <b style="color:${TIERS[a.t].col}">${esc(a.raw)}</b> · ${esc(TIERS[a.t].name)}. Waiting for the others…`:"No answer this round. You can't dodge.";}
 async function judge(pid,raw){let n=norm(raw);if(!n||!looksLikeWord(n))return{ok:false,msg:"That doesn't look like a word."};
+  if(isBad(raw)&&!(n in P[pid][1])&&!(n in bankOf(pid)))return{ok:false,msg:"That word isn't allowed."};
   if(isJoke(n)&&!(n in P[pid][1])&&!(n in bankOf(pid)))return{ok:false,msg:"Nice try. That's not an answer."};
   const common=P[pid][1],bank=bankOf(pid);if(!(n in common)&&!(n in bank)){const fz=closeTo(n,Object.keys(common))||closeTo(n,Object.keys(bank));if(fz){n=fz;raw=fz in common?fz:bankRaw(pid,fz)}}
+  if(!(n in common)&&!(n in bank))return{ok:false,msg:`“${raw}” isn't on our answer list.`};
   let share;if(n in common)share=common[n];else if(n in bank)share=bank[n];else{const est=await check(P[pid][0],raw,common);
     if(est&&!est.valid)return{ok:false,msg:`“${raw}” doesn't fit.`};
     if(est&&typeof est.canonical==="string"&&est.canonical.trim()){const c=est.canonical.trim().slice(0,40),cn=norm(c);if(cn&&looksLikeWord(cn)){raw=c;n=cn}}
@@ -2456,7 +2469,7 @@ async function netRoom(code,create){
     leave:async()=>{fns.length=0;try{peer.destroy()}catch(e){}}}}
 
 let botMode=false;
-async function enter(c,create,bots){const nm=$("mname").value.trim().slice(0,14);if(!nm){$("merr").textContent="Pick a name first.";return}
+async function enter(c,create,bots){const nm=$("mname").value.trim().slice(0,14);if(!nm){$("merr").textContent="Pick a name first.";return}if(isBad(nm)){$("merr").textContent="Pick a different name.";return}
   try{localStorage.setItem("liftoff-name",nm)}catch(e){}
   botMode=!!bots;if(bots){MR=localRoom(3)}else{
   $("merr").textContent="Connecting…";let rm=null;if(window.claude&&typeof claude.use==="function"){try{rm=RM||(RM=await claude.use("room"))}catch(e){}}
