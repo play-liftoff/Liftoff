@@ -1964,7 +1964,7 @@ function headstart(){stopTimer();clearInterval(hsT);fuel=SECS*1000;paintFuel();i
 function enterHold(){hold=true;stopTimer();clearInterval(hsT);const a=$("ans");a.readOnly=true;a.value="";a.placeholder="press enter to continue…";$("launch").textContent="CONTINUE ▶";render();if(TH&&answers.length)showRC(answers[answers.length-1]);gHud();$("launch").focus()}
 function leaveHold(){if(!hold)return;hold=false;if(TH)hideRC();const a=$("ans");a.readOnly=false;a.placeholder="type one answer…";$("launch").textContent="LAUNCH";render();gHud();a.focus();headstart()}
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&hold&&!gm.hidden&&e.target.id!=="ans"&&e.target.id!=="launch"){e.preventDefault();leaveHold()}});
-function startTimer(){clearInterval(hsT);gm.classList.remove("ready");if(hold)return;stopTimer();timedOut=false;fuel=SECS*1000;paintFuel();if(isDone()||!$("intro").hidden)return;const at=answers.length;last=performance.now();
+function startTimer(){clearInterval(hsT);gm.classList.remove("ready");if(hold)return;stopTimer();timedOut=false;paused=false;fuel=SECS*1000;paintFuel();if(isDone()||!$("intro").hidden)return;const at=answers.length;last=performance.now();
   tmr=setInterval(()=>{const now=performance.now(),dt=now-last;last=now;if(paused||document.hidden)return;if(answers.length!==at){stopTimer();return}const before=Math.ceil(fuel/1000);fuel=Math.max(0,fuel-dt);const sec=Math.ceil(fuel/1000);
     if(sec!==before&&sec<=5&&sec>0)tone(sec<=2?1320:990,0,.07,"square",.05);paintFuel();
     if(fuel<=0){stopTimer();timedOut=true;const v=$("ans").value.trim();if(v&&looksLikeWord(norm(v)))$("f").requestSubmit();else miss()}},100)}
@@ -2792,12 +2792,12 @@ function act(go){
   if(["log","packs","settings","how"].includes(go)){view=go;draw();return}
   if(go==="snd"){$("snd").click();draw();return}
   if(go==="reset"){try{localStorage.removeItem("liftoff-"+today)}catch(e){}if(mode==="daily"){answers=answers.length>=N?answers:[];render()}view="main";draw();return}
-  resume=null;close();
+  resume=null;paused=false;close();
   if(go==="home"){toIntro();return}
   if(go==="royale"){if($("mp").hidden){hideGame();stopTimer();$("iMulti").click()}return}
   toIntro();packCat=null;
   if(go==="daily")$("begin").click();else if(go==="endless")$("iPractice").click();else if(go==="archive"){if($("archBox").hidden)$("iArch").click()}}
-$("mnuBody").addEventListener("click",e=>{const p=e.target.closest("[data-pack]");if(p){resume=null;close();openPack(p.dataset.pack);return}const t=e.target.closest("[data-go]");if(t)act(t.dataset.go)});
+$("mnuBody").addEventListener("click",e=>{const p=e.target.closest("[data-pack]");if(p){resume=null;paused=false;close();openPack(p.dataset.pack);return}const t=e.target.closest("[data-go]");if(t)act(t.dataset.go)});
 $("mnuBody").addEventListener("input",e=>{if(e.target.id==="setName"){try{localStorage.setItem("liftoff-name",e.target.value.slice(0,14))}catch(x){}}});
 $("mnuX").addEventListener("click",close);menu.addEventListener("click",e=>{if(e.target===menu)close()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!menu.hidden)close()});
