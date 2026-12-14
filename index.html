@@ -256,6 +256,15 @@ header .mbtn{width:44px;height:44px;background:var(--card);border:1px solid var(
 .mjrow{display:flex;gap:10px}.mjrow input{flex:1;letter-spacing:.4em;text-transform:uppercase}
 .mpink{min-width:100px;font:15px Silkscreen,monospace;letter-spacing:.15em;color:#fff;background:#c94a78;border:2px solid #ff8ac9;box-shadow:0 4px 0 #6e1f3e;cursor:pointer}
 #merr{margin:0;font:12px Silkscreen,monospace;color:#ff8a3d;min-height:0}
+.hgtop{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
+#hgdays{font:11px Silkscreen,monospace;color:#ff8ac9;letter-spacing:.12em}
+.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hg{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:6px 2px 5px;border:2px solid #1f2d5c;background:#050a20;font:9px Silkscreen,monospace;letter-spacing:.08em;color:#cfd8ff;text-align:center}
+.hg canvas{width:40px;height:52px;image-rendering:pixelated}
+.hg small{font:8px Silkscreen,monospace;color:#7d8bb8}
+.hg.sel{border-color:#53d6ff;box-shadow:0 0 12px rgba(83,214,255,.35);color:#fff}
+.hg.lock{cursor:default;color:#5b6690}.hg.lock canvas{filter:brightness(0) opacity(.55)}
+.hg:not(.lock):hover{border-color:#3d64b8}
 .mrules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .mrules li{display:flex;gap:12px;align-items:center;font:12px/1.4 Silkscreen,monospace;color:#cfd8ff}
 .mrules b{font-weight:400;color:#53d6ff;width:22px;height:22px;display:grid;place-items:center;border:2px solid #23336a;flex:none}
@@ -320,6 +329,9 @@ header .mbtn{width:44px;height:44px;background:var(--card);border:1px solid var(
       <section class="mbox">
         <h3>PILOT <span></span><button type="button" class="mlink" id="mhowb">HOW TO PLAY</button></h3>
         <label for="mname">YOUR NAME</label><input id="mname" maxlength="14" autocomplete="nickname" placeholder="pilot name">
+        <div class="hgtop"><label>HANGAR</label><span id="hgdays"></span></div>
+        <div class="hgrid" id="hgrid"></div>
+        <p class="mtiny" id="hgnext"></p>
       </section>
       <section class="mbox">
         <h3>HOST <span></span></h3>
@@ -2432,7 +2444,29 @@ $("status").textContent="Connecting to today's players…";
 const mp=$("mp"),mc=$("mc"),mx=mc.getContext("2d");
 const COLS=["#ff5a36","#4fb0ff","#35d0a5","#ffd166","#c58cff","#ff8ac9","#9be15d","#ff8a3d"];
 const HP=3,ROUNDS=10,ANS_MS=25000,HS_MS=3000,INTRO_MS=6000;
-const SDEF={hp:3,seats:8,t:25,sd:12};let mySet=(()=>{try{return Object.assign({},SDEF,JSON.parse(localStorage.getItem("liftoff-royale-set")||"{}"))}catch(e){return Object.assign({},SDEF)}})();
+const SKINS=[
+ {id:"classic",nm:"CLASSIC",d:1,b:"#f4efe0",w:"#2f72cf"},
+ {id:"comet",nm:"COMET",d:3,b:"#d8ecff",w:"#4fb0ff"},
+ {id:"cat",nm:"SPACE CAT",d:5,b:"#ffd9b0",w:"#35d0a5"},
+ {id:"astro",nm:"ASTRONAUT",d:7,b:"#f4f7ff",w:"#ffd166"},
+ {id:"shark",nm:"SHARK",d:14,b:"#8fa3b8",w:"#0b0f1f"},
+ {id:"disco",nm:"DISCO",d:21,b:"#f4efe0",w:"#c58cff"},
+ {id:"royal",nm:"ROYAL",d:30,b:"#ffd166",w:"#ff5a36"},
+ {id:"viking",nm:"VIKING",d:45,b:"#c9a27a",w:"#2f72cf"},
+ {id:"pirate",nm:"PIRATE",d:60,b:"#3a3f55",w:"#0b0f1f"},
+ {id:"dragon",nm:"DRAGON",d:75,b:"#35d0a5",w:"#ffd166"},
+ {id:"galaxy",nm:"GALAXY",d:100,b:"#2a1f5e",w:"#ff8ac9"},
+ {id:"phoenix",nm:"PHOENIX",d:150,b:"#ff8a3d",w:"#fff1b8"}];
+const skinById=id=>SKINS.find(k=>k.id===id)||SKINS[0];
+const SDEF={hp:3,seats:8,t:25,sd:12};
+const loginDays=(()=>{let d=[];try{d=JSON.parse(localStorage.getItem("liftoff-days")||"[]")}catch(e){}const t=(()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")})();if(!d.includes(t)){d.push(t);try{localStorage.setItem("liftoff-days",JSON.stringify(d.slice(-400)))}catch(e){}}return d.length})();
+let mySkin=(()=>{try{const v=localStorage.getItem("liftoff-skin");const k=SKINS.find(x=>x.id===v);return k&&k.d<=loginDays?v:"classic"}catch(e){return"classic"}})();
+const skinsM={};const skinOf=p=>skinsM[p]||"classic";
+function hangar(){const g=$("hgrid");if(!g)return;g.innerHTML=SKINS.map(k=>{const lock=k.d>loginDays;return`<button type="button" class="hg${k.id===mySkin?" sel":""}${lock?" lock":""}" data-sk="${k.id}" ${lock?`aria-disabled="true" title="Unlocks after ${k.d} days"`:""}><canvas width="20" height="26"></canvas>${k.nm}<small>${lock?k.d+"-DAY":k.id===mySkin?"FLYING":"READY"}</small></button>`}).join("");
+  g.querySelectorAll(".hg").forEach(b=>{const cv=b.querySelector("canvas"),cx=cv.getContext("2d");cx.imageSmoothingEnabled=false;skinDraw(cx,10,6,"#ff5a36",b.dataset.sk,false,1,false,0)});
+  $("hgdays").textContent=`DAY ${loginDays}`;const nx=SKINS.find(k=>k.d>loginDays);$("hgnext").textContent=nx?`Open Liftoff on ${nx.d-loginDays} more day${nx.d-loginDays>1?"s":""} to unlock ${nx.nm}.`:"Every rocket unlocked. Legend."}
+document.getElementById("hgrid").addEventListener("click",e=>{const b=e.target.closest(".hg");if(!b||b.classList.contains("lock"))return;mySkin=b.dataset.sk;try{localStorage.setItem("liftoff-skin",mySkin)}catch(err){}hangar()});
+let hgT=0;function hangarAnim(){clearInterval(hgT);hgT=setInterval(()=>{if(mp.hidden||$("mstart").hidden)return;document.querySelectorAll("#hgrid .hg").forEach(b=>{const cv=b.querySelector("canvas"),cx=cv.getContext("2d");cx.clearRect(0,0,20,26);skinDraw(cx,10,6,"#ff5a36",b.dataset.sk,false,1,false,performance.now())})},120)}let mySet=(()=>{try{return Object.assign({},SDEF,JSON.parse(localStorage.getItem("liftoff-royale-set")||"{}"))}catch(e){return Object.assign({},SDEF)}})();
 function ST(){if(G&&G.set)return G.set;if(isHost)return mySet;const h=MR&&hostPeer(players());return Object.assign({},SDEF,(h&&h.presence.set)||{})}
 const hpMax=()=>ST().hp,ansMs=()=>ST().t*1000,sdR=()=>ST().sd||99;
 let mW=0,mH=0,mS=3,mraf=0,RM=null,MR=null,code="",G=null,gAt=0,lastG=null,isHost=false,hostT=0,hostI=0,mine=null,lastKey="",introT0=0,shots=[],hpShown={},booms=[],judging=false,tickI=0,hsI=0,names={};
@@ -2440,7 +2474,33 @@ const mR=(c,x,y,w,h)=>{mx.fillStyle=c;mx.fillRect(Math.round(x),Math.round(y),Ma
 const ms=r(1e9);function r(n){return Math.floor(Math.random()*n)}
 function mSize(){mS=innerWidth<700?2:3;mW=Math.ceil(innerWidth/mS);mH=Math.ceil(innerHeight/mS);mc.width=mW;mc.height=mH}
 const mStars=Array.from({length:180},(_,i)=>({x:Math.random(),y:Math.random(),p:Math.random()*6.3,d:.3+Math.random()*.7}));
-function rocket(x,y,col,dead,fl,gold){x=Math.round(x);y=Math.round(y);if(gold){col="#ffd166"}
+// ===== Rocket skins: unlocked by the number of different days you've opened Liftoff =====
+
+function skinDraw(cx,x,y,col,sk,dead,fl,gold,now){const R=(c,a,b,w,h)=>{cx.fillStyle=c;cx.fillRect(Math.round(a),Math.round(b),w,h)};x=Math.round(x);y=Math.round(y);const k=skinById(sk),t=now||performance.now();
+  if(gold)col="#ffd166";const c=dead?"#59607a":col,body=dead?"#8a90a8":gold?"#ffe9a8":k.b,win=dead?"#3a3f55":gold?"#fff6d0":k.w;
+  // exhaust
+  if(!dead&&fl){const f=Math.round(fl*(2+Math.random()*2));let a="#ff5a36",b="#ffd166";if(k.id==="dragon"){a="#7a3cff";b="#35d0a5"}else if(k.id==="comet"){a="#4fb0ff";b="#e6f6ff"}else if(k.id==="galaxy"){a="#c58cff";b="#ff8ac9"}
+    R(a,x-2,y+15,4,f+1);R(b,x-1,y+15,2,f);if(k.id==="comet")for(let i=0;i<3;i++)R("#9fd6ff",x-3+Math.random()*6,y+17+f+Math.random()*4,1,1);if(k.id==="phoenix")R("#fff1b8",x-1,y+15,2,Math.max(1,f-1))}
+  // wings / big fins (behind body)
+  if(!dead&&k.id==="dragon"){R("#1f8f6c",x-7,y+7,3,7);R("#1f8f6c",x-5,y+6,2,2);R("#1f8f6c",x+4,y+7,3,7);R("#1f8f6c",x+3,y+6,2,2)}
+  if(!dead&&k.id==="phoenix"){const w=Math.sin(t/120)>0?1:0;R("#ff5a36",x-7,y+6-w,3,6);R("#ffd166",x-6,y+5-w,2,4);R("#ff5a36",x+4,y+6-w,3,6);R("#ffd166",x+4,y+5-w,2,4)}
+  // nose, body, window, fins
+  R(c,x-1,y-1,2,1);R(c,x-2,y,4,2);R(body,x-2,y+2,4,13);R(win,x-1,y+5,2,2);R(c,x-4,y+11,2,5);R(c,x+2,y+11,2,5);
+  if(dead)return;
+  switch(k.id){
+    case"comet":R("#4fb0ff",x-2,y+9,4,1);R("#4fb0ff",x-2,y+12,4,1);break;
+    case"cat":R("#ffd9b0",x-3,y-2,1,2);R("#ffd9b0",x+2,y-2,1,2);R("#ff8ac9",x-3,y-1,1,1);R("#ff8ac9",x+2,y-1,1,1);R("#3a2a1a",x-4,y+7,2,1);R("#3a2a1a",x+2,y+7,2,1);R("#ff8ac9",x-1,y+8,2,1);if(Math.floor(t/2200)%4===0)R("#ffd9b0",x-1,y+5,2,1);break;
+    case"astro":R("#cfd8ff",x,y-5,1,4);R(Math.floor(t/400)%2?"#ff5a36":"#ffd166",x,y-6,1,1);R("#ffd166",x-2,y+4,4,1);R("#fff",x-1,y+5,1,1);break;
+    case"shark":R("#6b7f96",x+2,y+5,1,4);R("#6b7f96",x+3,y+6,1,2);R("#fff",x-2,y+3,1,1);R("#fff",x,y+3,1,1);R("#fff",x-1,y+4,1,1);R("#fff",x+1,y+4,1,1);R("#fff",x,y+5,1,1);break;
+    case"disco":{const cols=["#ff5a36","#ffd166","#35d0a5","#4fb0ff","#c58cff"],o=Math.floor(t/180);for(let i=0;i<5;i++)R(cols[(i+o)%5],x-2,y+8+i,4,1);if(Math.floor(t/300)%3===0)R("#fff",x+3,y+2,1,1);else if(Math.floor(t/300)%3===1)R("#fff",x-4,y+6,1,1);break}
+    case"royal":R("#ffd166",x-3,y-3,6,1);R("#ffd166",x-3,y-5,1,2);R("#ffd166",x,y-6,1,3);R("#ffd166",x+2,y-5,1,2);R("#ff5a36",x,y-4,1,1);R("#fff6d0",x-2,y+9,1,4);break;
+    case"viking":R("#f4efe0",x-4,y+1,2,1);R("#f4efe0",x-5,y-1,1,2);R("#f4efe0",x+2,y+1,2,1);R("#f4efe0",x+4,y-1,1,2);R("#8a5a2b",x-2,y+9,4,1);R("#b0b6c8",x-1,y+11,2,2);break;
+    case"pirate":R("#0b0f1f",x-2,y+4,4,1);R("#e6ecff",x-1,y+10,2,2);R("#0b0f1f",x-1,y+11,1,1);R("#cfd8ff",x+1,y-5,1,5);R("#0b0f1f",x+2,y-5,3,2);R("#e6ecff",x+3,y-5,1,1);break;
+    case"dragon":for(let i=0;i<4;i++)R("#1f8f6c",x-2+(i%2)*2,y+8+i*2,1,1);R("#ffd166",x-1,y-2,1,1);R("#ffd166",x,y-2,1,1);break;
+    case"galaxy":{for(let i=0;i<3;i++)if(Math.floor(t/250+i)%3===0)R("#fff",x-2+i,y+9+i*2,1,1);const a=t/500;for(let i=0;i<10;i++){const q=a+i*Math.PI/5,px=x+Math.cos(q)*6,py=y+9+Math.sin(q)*2;if(Math.sin(q)>0||Math.abs(px-x)>2)R(i%2?"#c58cff":"#ff8ac9",px,py,1,1)}break}
+    case"phoenix":R("#ffd166",x-2,y+8,4,1);R("#ff5a36",x-1,y+10,2,1);break}}
+function rocket(x,y,col,dead,fl,gold,sk){return skinDraw(mx,x,y,col,sk,dead,fl,gold)}
+function _oldRocket(x,y,col,dead,fl,gold){x=Math.round(x);y=Math.round(y);if(gold){col="#ffd166"}
   if(!dead&&fl){const f=Math.round(fl*(2+Math.random()*2));mR("#ff5a36",x-2,y+15,4,f+1);mR("#ffd166",x-1,y+15,2,f)}
   const c=dead?"#59607a":col;mR(c,x-1,y-1,2,1);mR(c,x-2,y,4,2);mR(dead?"#8a90a8":gold?"#ffe9a8":"#f4efe0",x-2,y+2,4,13);mR(dead?"#3a3f55":gold?"#fff6d0":"#2f72cf",x-1,y+5,2,2);mR(c,x-4,y+11,2,5);mR(c,x+2,y+11,2,5)}
 function players(){return MR?MR.peers().filter(p=>p.kind==="viewer"&&p.presence&&typeof p.presence.nm==="string"):[]}
@@ -2492,7 +2552,7 @@ function mPads(now){const st=ST(),n=st.seats,list=players().slice(0,n),seen=new 
     mx.fillStyle="#2a3566";mx.beginPath();mx.ellipse(x,y+2,16,5,0,0,Math.PI*2);mx.fill();mx.fillStyle="#38457c";mx.beginPath();mx.ellipse(x,y+1,13,3.4,0,0,Math.PI*2);mx.fill();
     for(let k=0;k<4;k++){const on=p&&Math.floor(now/400+k)%2===0;mR(on?col:"#1d2650",x-12+k*8,y+4,2,1)}
     if(p){seen.add(p.peer);if(!landT[p.peer]){landT[p.peer]=Math.max(now,lastLand+550);lastLand=landT[p.peer]}const k=Math.max(0,Math.min(1,(now-landT[p.peer])/2600)),e=1-Math.pow(1-k,3),ry=lerp(-40,y-13,e);
-      rocket(x,ry,col,false,k<1?2:0,false);if(k<1&&k>.75){mx.globalAlpha=(1-k)*3;for(let j=0;j<6;j++)mR("#cfd8ff",x-10+Math.random()*20,y-1-Math.random()*3,1,1);mx.globalAlpha=1}
+      rocket(x,ry,col,false,k<1?2:0,false,p.presence.sk);if(k<1&&k>.75){mx.globalAlpha=(1-k)*3;for(let j=0;j<6;j++)mR("#cfd8ff",x-10+Math.random()*20,y-1-Math.random()*3,1,1);mx.globalAlpha=1}
       if(k>=1)lab+=`<div class="lbn" style="left:${(x*mS).toFixed(0)}px;top:${((y+9)*mS).toFixed(0)}px">${esc(String(p.presence.nm).slice(0,14))}${p.sameTab?" (you)":""}<i>${"♥".repeat(st.hp)}</i></div>`}
     else lab+=`<div class="lbn open" style="left:${(x*mS).toFixed(0)}px;top:${((y+9)*mS).toFixed(0)}px">OPEN</div>`}
   for(const k in landT)if(!seen.has(k))delete landT[k];
@@ -2510,7 +2570,7 @@ function mHome(now,sleepy){
   // sleeping rocket, bobbing gently in the middle
   if(!$("mlobby").hidden){mPads(now);return}
   if(!sleepy)return;let cy=mH*.5;if(innerWidth<900){const hb=document.querySelector("#mstart .mhead").getBoundingClientRect().bottom;cy=(hb+60)/mS}
-  const bx=mW/2,by=cy+Math.sin(now/900)*3;mx.globalAlpha=.25;mx.fillStyle="#000";mx.beginPath();mx.ellipse(bx,cy+16,8,2,0,0,Math.PI*2);mx.fill();mx.globalAlpha=1;rocket(bx,by,"#ff5a36",false,0,false)}
+  const bx=mW/2,by=cy+Math.sin(now/900)*3;mx.globalAlpha=.25;mx.fillStyle="#000";mx.beginPath();mx.ellipse(bx,cy+16,8,2,0,0,Math.PI*2);mx.fill();mx.globalAlpha=1;rocket(bx,by,"#ff5a36",false,0,false,mySkin)}
 function mDraw(now){
   let t=1;const ord=G&&Array.isArray(G.ord)?G.ord:[];
   if(G&&G.ph==="intro")t=Math.min(1,(now-introT0)/INTRO_MS);
@@ -2528,7 +2588,7 @@ function mDraw(now){
   ZT=null;if(G&&G.ph==="over"&&winP&&P2[winP]){const z=ease(Math.min(1,(now-overT0)/1600)),sc=1+z*1.9,fx=P2[winP][0],fy=P2[winP][1]+8,tx=lerp(fx,mW/2,z),ty=lerp(fy,mH*.36,z);ZT={sc,fx,fy,tx,ty,z};
     mx.save();mx.setTransform(sc,0,0,sc,tx-fx*sc,ty-fy*sc);
     for(let k=0;k<14;k++){const a=now/2400+k*Math.PI*2/14;mx.globalAlpha=.16*z;mx.fillStyle="#ffd166";mx.beginPath();mx.moveTo(fx,fy);mx.lineTo(fx+Math.cos(a)*90,fy+Math.sin(a)*90);mx.lineTo(fx+Math.cos(a+.13)*90,fy+Math.sin(a+.13)*90);mx.fill()}mx.globalAlpha=1}
-  for(const p of ord){const v=P2[p];if(!v)continue;const isW=ZT&&p===winP;if(ZT&&!isW&&ZT.z>.5)continue;rocket(v[0],v[1],colOf(p),v[2],v[2]?0:(G.ph==="intro"?3:1),isW)}
+  for(const p of ord){const v=P2[p];if(!v)continue;const isW=ZT&&p===winP;if(ZT&&!isW&&ZT.z>.5)continue;rocket(v[0],v[1],colOf(p),v[2],v[2]?0:(G.ph==="intro"?3:1),isW,skinOf(p))}
   if(ZT){for(let k=0;k<5;k++){const a=Math.random()*6.3,d=8+Math.random()*22;mx.globalAlpha=Math.random();mR(Math.random()<.5?"#ffd166":"#fff",ZT.fx+Math.cos(a)*d,ZT.fy+Math.sin(a)*d,1,1)}mx.globalAlpha=1}
   for(const s of shots){const a=P2[s.f],b=P2[s.to];if(!a||!b||now<s.t0)continue;const k=(now-s.t0)/700;
     if(k<1||(!s.hit&&k<1.8)){const kk=s.hit?k:k;const x=lerp(a[0],b[0],kk),y=lerp(a[1]+6,b[1]+6,kk);for(let j=1;j<5;j++){mx.globalAlpha=.5-j*.1;mR("#ffd166",lerp(a[0],b[0],kk-j*.04)-1,lerp(a[1]+6,b[1]+6,kk-j*.04)-1,2,2)}mx.globalAlpha=1;mR("#fff",x-1,y-1,3,3);mR(colOf(s.f),x,y,1,1)}
@@ -2627,7 +2687,7 @@ $("msetrows").addEventListener("click",e=>{const bt=e.target.closest("button[dat
 $("mset").addEventListener("click",()=>{$("mhowp").hidden=true;$("msetp").hidden=false;drawSet()});$("msetx").addEventListener("click",()=>{$("msetp").hidden=true});
 $("mhow2").addEventListener("click",()=>{$("msetp").hidden=true;$("mhowp").hidden=false});$("mhowx").addEventListener("click",()=>{$("mhowp").hidden=true});
 $("minvite").addEventListener("click",async()=>{const t=`Join my Liftoff Rocket Royale room: ${code}\n${location.href.split("#")[0]}`;try{await navigator.clipboard.writeText(t);$("minvite").textContent="COPIED!"}catch(e){$("minvite").textContent=code}setTimeout(()=>{$("minvite").textContent="COPY INVITE"},1600)});
-function sync(){if(!MR)return;const list=players();for(const p of list)names[p.peer]=p.presence.nm;const hp=hostPeer(list);isHost=!!hp&&hp.sameTab;
+function sync(){if(!MR)return;const list=players();for(const p of list){names[p.peer]=p.presence.nm;if(typeof p.presence.sk==="string")skinsM[p.peer]=p.presence.sk}const hp=hostPeer(list);isHost=!!hp&&hp.sameTab;
   const g=hp&&hp.presence.g;if(g&&typeof g.v==="number"&&Array.isArray(g.ord||[])){if(!G||g.v>G.v||(!isHost&&g.v!==G.v)){G=g;gAt=performance.now()-0;onG()}}
   else if(isHost&&lastG&&lastG.ph!=="lobby"&&lastG.ph!=="over"&&(!g)){G=lastG;setG({});}
   if(!G||G.ph==="lobby")renderLobby()}
@@ -2647,7 +2707,7 @@ Reply only with JSON: [{"answer": string, "pct": number}] using standard spellin
   return out}
 function localRoom(nBots){const me={peer:"you-"+r(1e6),by:null,isMe:true,sameTab:true,kind:"viewer",guest:false,presence:{},updatedAt:Date.now()};
   let bots=[],fns=[],seenR=0;const fire=()=>setTimeout(()=>fns.forEach(f=>f({})),0);
-  const mk=i=>({peer:"bot-"+i,by:null,isMe:false,sameTab:false,kind:"viewer",guest:false,presence:{nm:BOTS[i][0]},updatedAt:Date.now(),skill:BOTS[i][1]});
+  const mk=i=>({peer:"bot-"+i,by:null,isMe:false,sameTab:false,kind:"viewer",guest:false,presence:{nm:BOTS[i][0],sk:SKINS[1+((i*5)%(SKINS.length-1))].id},updatedAt:Date.now(),skill:BOTS[i][1]});
   for(let i=0;i<nBots;i++)bots.push(mk(i));
   async function play(g){const r0=g.r,pool=await botPool(g.pid),taken=new Set();
     for(const b of bots){if(!g.hp||!(g.hp[b.peer]>0))continue;
@@ -2702,7 +2762,7 @@ async function enter(c,create,bots){const nm=$("mname").value.trim().slice(0,14)
       $("merr").textContent=ty==="noroom"?"No room with that code. Check the letters, or ask the host to create it again.":ty==="load"?"Couldn't load the multiplayer service. Check your connection.":"Couldn't connect to the room. Try again; some school or work networks block direct connections.";return}}
     if(!ok)return}}
   code=c;G=null;lastG=null;lastKey="";$("merr").textContent="";$("mroom").textContent=c;$("mcodebig").textContent=c;
-  await MR.presence({nm,host:create?Date.now():0,a:null,g:null,set:create?mySet:null}).catch(()=>{});
+  await MR.presence({nm,sk:mySkin,host:create?Date.now():0,a:null,g:null,set:create?mySet:null}).catch(()=>{});
   MR.onPeers(()=>sync(),()=>{$("mwait").textContent="Lost the connection to the room."});
   $("mstart").hidden=true;$("mlobby").hidden=false;$("mhint").hidden=!!bots;$("mroom").textContent=bots?"BOTS":c;renderLobby();clearInterval(hostI);hostI=setInterval(()=>{sync();hostCheck()},300)}
 $("mcreate").addEventListener("click",()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ";enter(Array.from({length:4},()=>A[r(A.length)]).join(""),true)});
@@ -2718,7 +2778,7 @@ function quit(){clearInterval(hostI);clearInterval(tickI);clearInterval(hsI);if(
   const it=$("intro");it.hidden=false;document.body.style.overflow="hidden"}
 $("mquit").addEventListener("click",quit);
 $("mRoyale").addEventListener("click",()=>$("iMulti").click());$("mleave").addEventListener("click",quit);
-$("iMulti").addEventListener("click",()=>{try{$("mname").value=localStorage.getItem("liftoff-name")||""}catch(e){}sfx.click();mp.hidden=false;mSize();cancelAnimationFrame(mraf);mraf=requestAnimationFrame(mDraw);$("mname").focus()});
+$("iMulti").addEventListener("click",()=>{hangar();hangarAnim();try{$("mname").value=localStorage.getItem("liftoff-name")||""}catch(e){}sfx.click();mp.hidden=false;mSize();cancelAnimationFrame(mraf);mraf=requestAnimationFrame(mDraw);$("mname").focus()});
 addEventListener("resize",()=>{if(!mp.hidden)mSize()});
 }
 
@@ -3022,6 +3082,7 @@ document.getElementById("cue").addEventListener("click",()=>{const c=document.qu
 addEventListener("scroll",()=>{const c=document.getElementById("cue");if(c)c.style.opacity=scrollY>80?"0":"1"},{passive:true});
 
 document.getElementById("mhowb").addEventListener("click",()=>{const h=document.getElementById("mhow");h.scrollIntoView({behavior:"smooth",block:"center"});h.animate([{boxShadow:"0 0 0 2px #02030a,0 0 0 5px #53d6ff"},{boxShadow:"0 0 0 2px #02030a"}],{duration:1200})});
+
 </script>
 </body>
 </html>
