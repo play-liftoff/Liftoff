@@ -2673,7 +2673,7 @@ async function submit(final){if(!G||G.ph!=="round"||mine||judging||!amIn())retur
 $("mf").addEventListener("submit",e=>{e.preventDefault();submit(false)});
 function renderLobby(){const list=players(),st=ST(),n=list.length,seated=Math.min(n,st.seats);
   $("mplayers").innerHTML="";$("mcount").textContent=`${seated}/${st.seats}`;$("mcodetop").textContent=botMode?"BOTS":code;$("mcodebig").textContent=botMode?"VS BOTS":code;
-  $("mhint").textContent=botMode?"Practice room. Add or remove bots in Room settings.":"Friends open Liftoff, press Rocket Royale and type this code under Join by code.";$("minvite").hidden=botMode;
+  $("mhint").textContent=botMode?"Practice room. Add or remove bots in Room settings.":`Friends open ${location.host&&!/claude|usercontent/.test(location.host)?location.host:"this same link"}, press Rocket Royale and type this code. Keep this tab open while they join.`;$("minvite").hidden=botMode;
   const b=$("mbegin");b.hidden=false;b.disabled=!isHost||seated<2;b.textContent=isHost?(seated<2?"WAITING FOR PILOTS…":"▼ LAUNCH THE BATTLE ▼"):"WAITING FOR THE HOST…";
   $("mwait").textContent=`${seated} READY · ${Math.max(0,st.seats-n)} OPEN`+(n>st.seats?` · ${n-st.seats} WATCHING`:"");$("mset").textContent=isHost?"ROOM SETTINGS":"VIEW SETTINGS";
   if(!$("msetp").hidden)drawSet()}
@@ -2732,14 +2732,14 @@ async function netRoom(code,create){
     list.set(id,{peer:id,by:null,isMe:id===myId,sameTab:id===myId,kind:"viewer",guest:false,presence,updatedAt:same?old.updatedAt:Date.now()})};
   const snapshot=()=>[...list.values()].map(p=>({peer:p.peer,presence:p.presence}));
   const broadcast=()=>{const msg={t:"s",peers:snapshot()};for(const c of conns.values())if(c.open)try{c.send(msg)}catch(e){}fire()};
-  await new Promise((res,rej)=>{peer=create?new Peer(hubId):new Peer();const to=setTimeout(()=>rej(new Error("timeout")),12000);
+  await new Promise((res,rej)=>{const opt={config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"},{urls:"stun:global.stun.twilio.com:3478"}].concat(window.LIFTOFF_TURN||[])}};peer=create?new Peer(hubId,opt):new Peer(opt);const to=setTimeout(()=>rej(new Error("timeout")),12000);
     peer.on("open",id=>{clearTimeout(to);myId=id;res()});peer.on("error",e=>{clearTimeout(to);rej(e)})});
   if(create){put(myId,{});
     peer.on("connection",c=>{c.on("data",d=>{if(!d||typeof d!=="object")return;if(d.t==="p"&&d.patch&&typeof d.patch==="object"){const cur=Object.assign({},(list.get(c.peer)||{}).presence||{});
         for(const k in d.patch){if(d.patch[k]===null)delete cur[k];else cur[k]=d.patch[k]}put(c.peer,cur);conns.set(c.peer,c);broadcast()}});
       const drop=()=>{conns.delete(c.peer);list.delete(c.peer);broadcast()};c.on("close",drop);c.on("error",drop)});
     peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}})}
-  else{await new Promise((res,rej)=>{hubConn=peer.connect(hubId,{reliable:true});const to=setTimeout(()=>rej(new Error("noroom")),10000);
+  else{await new Promise((res,rej)=>{hubConn=peer.connect(hubId,{reliable:true});const to=setTimeout(()=>rej(new Error("nocon")),15000);
       peer.on("error",e=>{clearTimeout(to);rej(e&&e.type==="peer-unavailable"?new Error("noroom"):e)});
       hubConn.on("open",()=>{clearTimeout(to);res()})});
     hubConn.on("data",d=>{if(d&&d.t==="s"&&Array.isArray(d.peers)){const seen=new Set();for(const p of d.peers){if(typeof p.peer!=="string"||!p.presence||typeof p.presence!=="object")continue;seen.add(p.peer);put(p.peer,p.presence)}for(const k of [...list.keys()])if(!seen.has(k))list.delete(k);fire()}});
@@ -2759,7 +2759,7 @@ async function enter(c,create,bots){const nm=$("mname").value.trim().slice(0,14)
   if(rm){try{MR=await rm.join("lo-"+c.toLowerCase())}catch(e){$("merr").textContent="Couldn't open the room. Try again.";return}}
   else{let ok=false;for(let t=0;t<(create?3:1)&&!ok;t++){try{MR=await netRoom(c,create);ok=true}catch(e){
       const ty=e&&(e.type||e.message);if(create&&ty==="unavailable-id"){const A="ABCDEFGHJKLMNPQRSTUVWXYZ";c=Array.from({length:4},()=>A[r(A.length)]).join("");continue}
-      $("merr").textContent=ty==="noroom"?"No room with that code. Check the letters, or ask the host to create it again.":ty==="load"?"Couldn't load the multiplayer service. Check your connection.":"Couldn't connect to the room. Try again; some school or work networks block direct connections.";return}}
+      $("merr").textContent=ty==="noroom"?`No room with that code on ${location.host||"this site"}. Check the letters, and make sure you and the host use the same site.`:ty==="nocon"?"The room exists, but your two networks won't connect directly. Try again, or have one of you switch networks (home Wi-Fi works best; school Wi-Fi and some mobile data block it).":ty==="load"?"Couldn't load the multiplayer service. Check your connection.":"Couldn't connect to the room. Try again; some school or work networks block direct connections.";return}}
     if(!ok)return}}
   code=c;G=null;lastG=null;lastKey="";$("merr").textContent="";$("mroom").textContent=c;$("mcodebig").textContent=c;
   await MR.presence({nm,sk:mySkin,host:create?Date.now():0,a:null,g:null,set:create?mySet:null}).catch(()=>{});
