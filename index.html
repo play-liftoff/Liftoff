@@ -2485,44 +2485,78 @@ const SKY=[[0,[61,140,230],[185,224,255]],[.35,[12,30,90],[66,133,221]],[.62,[3,
 function skyAt(t){for(let i=1;i<SKY.length;i++)if(t<=SKY[i][0]){const a=SKY[i-1],b=SKY[i],f=(t-a[0])/(b[0]-a[0]);return[mixc(a[1],b[1],f),mixc(a[2],b[2],f)]}return[SKY[3][1],SKY[3][2]]}
 const ease=p=>p<.5?2*p*p:1-((-2*p+2)**2)/2,eout=p=>1-(1-p)**3;
 function R(c,x,y,w,h){gx.fillStyle=c;gx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+// ---- game-screen art: detailed rocket, layered flame, puffy smoke, dithered sky, ambient life ----
+const ROCK_SP=[".......o.......","......oro......",".....olrdo.....","....olrrrdo....","....olrrrdo....","...olrrrrrdo...","...odddddddo...","...ohwwwwwso...","...ohwooowso...","...ohocbboso...","...ohobbboso...","...ohobbnoso...","...ohwooowso...","...ohwwwwwso...","...olrrrrrdo...","...odddddddo...","...ohwwwwwso...","...ohwwwwwso...","...ohwwwwwso...","..oohwwwwwsoo..",".olohwwwwwsodo.","olrohwwwwwsordo","olrohwwwwwsordo","orrohwwwwwsoddo","oddodddddddoddo","ooo..okgko..ooo","....okkgkko....","....ooooooo...."],ROCK_PAL={o:"#141833",l:"#ff8a66",r:"#ff5a36",d:"#b8361b",h:"#ffffff",w:"#f4efe0",s:"#c9c0a8",c:"#d8f0ff",b:"#4f9be8",n:"#23509c",k:"#3a3f55",g:"#7d8499"};
+// sq: -1 squash (drop a body row), 0 normal, 1..2 stretch (repeat a body row). Nozzle bottom sits at y=by.
+function rocketDraw(cx,by,sq){let rows=ROCK_SP.slice();if(sq<0)rows.splice(17,1);else for(let i=0;i<sq;i++)rows.splice(17,0,ROCK_SP[17]);
+  const H=rows.length;for(let i=0;i<H;i++){const row=rows[i];let j=0;while(j<15){const ch=row[j];if(ch==="."){j++;continue}let e=j+1;while(e<15&&row[e]===ch)e++;R(ROCK_PAL[ch],cx-7+j,by-H+1+i,e-j,1);j=e}}}
+function flameDraw(cx,y,f){const len=Math.max(3,Math.round(f*(3+Math.random()*1.8)));
+  for(let i=0;i<len;i++){const t=i/len,k=Math.max(0,Math.round(2.4*(1-t)+(Math.random()-.5)*.9)),wO=2*k+3,wI=2*k+1;
+    gx.globalAlpha=t>.75?.6:1;R(t>.55?"#e8431f":"#ff5a36",cx-(wO>>1),y+i,wO,1);gx.globalAlpha=1;
+    R(t<.5?"#ffd166":"#ff8a3d",cx-(wI>>1),y+i,wI,1);if(t<.4)R("#fff6d6",cx-(t<.15&&k>1?1:0),y+i,t<.15&&k>1?3:1,1)}}
+function puffDraw(x,y,sz,a,warm){gx.globalAlpha=a;const s=Math.max(2,Math.round(sz)),h=s>>1;x=Math.round(x);y=Math.round(y);
+  const sh=warm?"#d9b48f":"#aab6cc",mid=warm?"#ffe7c2":"#e4eaf5";
+  R(sh,x-h+1,y-h+2,s-1,s-1);R(mid,x-h,y-h+1,s,s-2);R(mid,x-h+1,y-h,s-2,s);if(s>3)R("#ffffff",x-h+1,y-h+1,s-3,s-3>2?2:1)}
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];let skyC=null,skyK="";
+function skyDraw(top,bot){const k=top.join()+bot.join()+gW+"x"+gH;if(k!==skyK){skyK=k;
+  if(!skyC)skyC=document.createElement("canvas");skyC.width=gW;skyC.height=gH;const sx=skyC.getContext("2d"),im=sx.createImageData(gW,gH),u=new Uint32Array(im.data.buffer),N=11,pal=[];
+  for(let i=0;i<=N;i++){const c=mixc(top,bot,i/N);pal.push((255<<24)|(c[2]<<16)|(c[1]<<8)|c[0])}
+  for(let y=0;y<gH;y++){const v=y/Math.max(1,gH-1)*N,b0=Math.floor(v),fr=v-b0;for(let x=0;x<gW;x++){const th=(BAYER[(y&3)*4+(x&3)]+.5)/16;u[y*gW+x]=pal[Math.min(N,fr>th?b0+1:b0)]}}
+  sx.putImageData(im,0,0)}gx.drawImage(skyC,0,0)}
+function cloudDraw(x,y,w){w=Math.round(w);R("#b9cde6",x+2,y+3,w-3,2);R("#e3eefa",x,y+1,w,3);R("#ffffff",x+2,y-1,w-4,3);
+  R("#ffffff",x+Math.round(w*.18),y-4,Math.round(w*.3),4);R("#ffffff",x+Math.round(w*.45),y-6,Math.round(w*.3),6);R("#f4f9ff",x+Math.round(w*.48),y-5,2,1);R("#f4f9ff",x+Math.round(w*.21),y-3,2,1)}
+function ambientDraw(now,alt,sa){
+  if(alt<2.5){const by=Math.round(gH*.3+scrollY*1.1);if(by<gH+10){const bx=((now*.014)%(gW+90))-45,fl=Math.floor(now/170)%2;gx.globalAlpha=alt<1.5?1:1-(alt-1.5);
+    for(const [dx,dy] of [[0,0],[-5,-3],[-5,3],[-10,-6],[-10,6]]){const x=Math.round(bx+dx),y=by+dy+Math.round(Math.sin(now/400+dx)*.6);R("#1d3f78",x,y,1,1);
+      if(fl){R("#1d3f78",x-1,y-1,1,1);R("#1d3f78",x+1,y-1,1,1)}else{R("#1d3f78",x-1,y+1,1,1);R("#1d3f78",x+1,y+1,1,1)}}gx.globalAlpha=1}}
+  if(sa>.25){gx.globalAlpha=Math.min(1,(sa-.25)*2);
+    for(const [sp,y0,ph] of [[.006,.16,0],[.0042,.42,.55]]){const x=Math.round(((now*sp+ph*(gW+60))%(gW+60))-30),y=Math.round((((gH*y0+scrollY*.2)%(gH+20))+gH+20)%(gH+20)-10);
+      R("#cfd6e6",x,y,3,2);R("#8a93ad",x+1,y+2,1,1);R("#2f72cf",x-4,y,3,2);R("#2f72cf",x+4,y,3,2);R("#6fb6ff",x-4,y,1,1);R("#6fb6ff",x+4,y,1,1);R("#9aa3c7",x-1,y+1,1,1);R("#9aa3c7",x+3,y+1,1,1);if(Math.floor(now/450)%2)R("#ff5a36",x+1,y-1,1,1)}
+    const P=4700,cyc=Math.floor(now/P),ph=(now%P)/P;if(ph<.14){const q=ph/.14,hs=Math.sin(cyc*91.7)*43758.5,r=hs-Math.floor(hs),x0=gW*(.25+r*.7),y0=gH*(.05+((r*7)%1)*.3),x=x0-q*gW*.35,y=y0+q*gW*.12;
+      for(let i=0;i<10;i++){gx.globalAlpha=Math.min(1,(sa-.25)*2)*(1-q)*(1-i/10);R(i<2?"#ffffff":"#bfe3ff",x+i*2.9,y-i,1,1)}}
+    gx.globalAlpha=1}}
 function gDraw(now){
   if(TH&&typeof WORLDS!=="undefined"&&WORLDS[TH.name]){gx.save();jDraw(now);gx.restore();if(!gm.hidden&&!reduce)graf=requestAnimationFrame(gDraw);return}
   const dt=Math.min(.05,(now-(lastT||now))/1000);lastT=now;
-  let off=0,shake=0,flame=1;
+  let off=0,shake=0,flame=1,sq=0;
   if(anim){const p=Math.min(1,(now-anim.t0)/anim.dur),up=.4;
     off=p<up?-anim.h*eout(p/up):-anim.h*(1-ease((p-up)/(1-up)));
     const nl=lerp(anim.la0,anim.la1,ease(Math.min(1,Math.max(0,(p-.12)/.88))));scrollY+=(nl-camLog)*gH*1.6+(p<up?anim.L*.6:0);camLog=nl;
-    shake=anim.L>=3&&p<.5?anim.L-2:0;flame=p<.75?2+anim.L*.4:1;
+    shake=anim.L>=3&&p<.5?anim.L-2:0;flame=p<.75?2+anim.L*.4:1;sq=p<.05?-1:p<up*.8?(anim.L>=3?2:1):0;
     if(p<.6&&Math.random()<.8)for(let k=0;k<1+anim.L;k++)parts.push({x:gW/2+(Math.random()-.5)*4,y:0,vx:(Math.random()-.5)*14,vy:6+Math.random()*10,life:1});
     if(p>=1)anim=null}
   const t=Math.min(1,camLog/LGMOON),[top,bot]=skyAt(t),hz=gH;
   gx.save();if(shake)gx.translate(Math.round((Math.random()-.5)*shake*2),Math.round((Math.random()-.5)*shake*2));
-  const N=16,bh=hz/N;for(let i=0;i<N;i++){const c=rgb(mixc(top,bot,i/(N-1)));R(c,0,i*bh,gW,bh+1)}
+  skyDraw(top,bot);
   const sa=Math.max(0,Math.min(1,(t-.2)*2.2));
   if(sa>0)for(const s of gStars){const y=((s.y*gH+scrollY*s.d)%gH+gH)%gH,tw=.55+.45*Math.sin(now/650+s.p);gx.globalAlpha=sa*tw*(.4+.6*s.d);R("#fff",s.x*gW,y,1,1);
     if(s.b>.95&&sa>.5){R("#fff",s.x*gW-1,y,3,1);R("#fff",s.x*gW,y-1,1,3)}
     if(anim&&anim.L>=2&&s.d>.7){gx.globalAlpha=sa*.35;R("#fff",s.x*gW,y-anim.L*2,1,anim.L*2)}}
   gx.globalAlpha=1;
   const alt=10**camLog-1,ca=alt<.2?1:alt>80?0:alt<20?1:1-(alt-20)/60;
-  if(ca>0){gx.globalAlpha=ca;for(const c of gClouds){const x=((c.x*(gW+80)+now*.003*c.s)%(gW+80))-40,y=((c.y*gH*.9+scrollY*1.3)%(gH+30)+gH+30)%(gH+30)-15;R("#dfeaf5",x,y,c.w,4);R("#fff",x+3,y-3,c.w-8,4);R("#fff",x+c.w*.3,y-6,c.w*.35,4)}gx.globalAlpha=1}
+  if(ca>0){gx.globalAlpha=ca;for(const c of gClouds){const x=((c.x*(gW+80)+now*.003*c.s)%(gW+80))-40,y=((c.y*gH*.9+scrollY*1.3)%(gH+30)+gH+30)%(gH+30)-15;cloudDraw(Math.round(x),Math.round(y),c.w)}gx.globalAlpha=1}
+  if(!TH)ambientDraw(now,alt,sa);
   let rx=Math.round(gW/2),ry=Math.round(gH*.2+off);
-  if(entry){const p=Math.min(1,(now-entry.t0)/entry.dur),ign=.15,padY=Math.floor(gH*.82)-22,rx0=Math.round(gW*(gW<200?.86:.2));
-    if(p<ign){ry=padY;rx=rx0;shake=1;flame=1.5+p*8}
+  if(entry){const p=Math.min(1,(now-entry.t0)/entry.dur),ign=.15,padY=Math.floor(gH*.82)-19,rx0=Math.round(gW*(gW<200?.86:.2));
+    if(p<ign){ry=padY;rx=rx0;shake=1;flame=1.5+p*8;sq=p<ign*.6?-1:0}
     else{const q=ease((p-ign)/(1-ign)),ns=Math.max(0,(q-.25)/.75)*gH*.45;scrollY+=(ns-gShift)*1.2;gShift=ns;
-      ry=Math.round(lerp(padY,gH*.2,q)+gShift*0);rx=Math.round(lerp(rx0,gW/2,q));flame=3.2;shake=q<.3?1:0}
+      ry=Math.round(lerp(padY,gH*.2,q)+gShift*0);rx=Math.round(lerp(rx0,gW/2,q));flame=3.2;shake=q<.3?1:0;sq=q<.5?2:q<.8?1:0}
     if(Math.random()<.9)for(let k=0;k<3;k++)parts.push({x:rx+(Math.random()-.5)*4,y:0,vx:(Math.random()-.5)*26,vy:4+Math.random()*8,life:1,ay:Math.floor(gH*.82)-4,s0:gShift,abs:p<.45});
     if(p>=1){entry=null;gm.classList.remove("entering");if(!isDone()){$("ans").focus();headstart()}}}
-  {const gy=Math.floor(gH*.82)+gShift+alt/4*gH*.5;if(gy<gH){R("#1a2a1a",0,gy,gW,gH);R("#2f4a2c",0,gy,gW,1);for(let x=0;x<gW;x++){const h=Math.round(3+2*Math.sin(x*.08)+2*Math.sin(x*.023+1));R("#22361f",x,gy-h,1,h)}
-    const px=Math.round(gW*(gW<200?.86:.2));R("#3a3f55",px-9,gy-2,18,2);for(let y=gy-24;y<gy-2;y+=3){R("#59607a",px+6,y,1,3);R("#59607a",px+10,y,1,3);R("#59607a",px+6,y,5,1)}}}
+  if(!anim&&!entry)ry+=Math.round(Math.sin(now/650)*1.1);
+  {const gy=Math.floor(gH*.82)+gShift+alt/4*gH*.5;if(gy<gH+16){const px=Math.round(gW*(gW<200?.86:.2));
+    for(let x=0;x<gW;x++){const h=Math.round(9+5*Math.sin(x*.027+.6)+3*Math.sin(x*.071+2));R("#4f86a8",x,gy-h,1,1);R("#3d6f86",x,gy-h+1,1,h)}
+    R("#1a2a1a",0,gy,gW,gH);R("#2f4a2c",0,gy,gW,1);for(let x=0;x<gW;x++){const h=Math.round(3+2*Math.sin(x*.08)+2*Math.sin(x*.023+1));R("#22361f",x,gy-h,1,h);R("#3c6634",x,gy-h,1,1)}
+    for(let x=5,i=0;x<gW;x+=23+((i*37)%29),i++){if(Math.abs(x-px)<20)continue;const th=5+(i%3);R("#4a3322",x,gy-3,1,3);R("#1f4a28",x-2,gy-2-th,5,th-1);R("#1f4a28",x-1,gy-3-th,3,1);R("#2f6b37",x-1,gy-1-th,2,2)}
+    R("#3a3f55",px-9,gy-2,18,2);for(let y=gy-32;y<gy-2;y+=3){R("#59607a",px+10,y,1,3);R("#59607a",px+14,y,1,3);R("#59607a",px+10,y,5,1)}R("#ff5a36",px+12,gy-34,1,2);}}
   if(t>.38){const k=(t-.38)/.62,R0=gW*1.6,cx=gW/2,cy=gH*.96+R0+k*gH*.45;
     for(let x=0;x<gW;x++){const dx=x-cx;if(Math.abs(dx)>=R0)continue;const y=cy-Math.sqrt(R0*R0-dx*dx);if(y>gH)continue;R("#8cc4f7",x,y-1,1,1);R("#2c66c4",x,y,1,4);R("#1c4fb0",x,y+4,1,gH)}}
   if(camLog>5){const k=Math.min(1,(camLog-5)/(LGMOON-5)),r=Math.round(3+k*Math.min(gW,gH)*.18),mx=gW*.8,my=gH*.32;
     for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r)R((x+y>r*.4)?"#cfc7b0":"#f4efe0",mx+x,my+y,1,1)}
   if(TH)drawTheme(now);
   for(const q of parts){q.life-=dt*1.1;q.x+=q.vx*dt;q.y+=q.vy*dt;}parts=parts.filter(q=>q.life>0).slice(-160);
-  for(const q of parts){gx.globalAlpha=Math.max(0,q.life*.8);const sz=2+(1-q.life)*4;R(q.life>.6?"#fff":"#cfd6e6",q.x-sz/2,(q.abs?q.ay+(gShift-q.s0):ry+17)+q.y,sz,sz)}gx.globalAlpha=1;
-  const fl=Math.round(flame*(2+Math.random()*2));R("#ff5a36",rx-2,ry+15,4,fl+1);R("#ffd166",rx-1,ry+15,2,fl);
-  R("#ff5a36",rx-1,ry-1,2,1);R("#ff5a36",rx-2,ry,4,2);R("#f4efe0",rx-2,ry+2,4,13);R("#2f72cf",rx-1,ry+5,2,2);R("#ff5a36",rx-4,ry+11,2,5);R("#ff5a36",rx+2,ry+11,2,5);
+  for(const q of parts){const sz=2+(1-q.life)*6.5;puffDraw(q.x,(q.abs?q.ay+(gShift-q.s0):ry+18)+q.y,sz,Math.max(0,q.life*.85),q.life>.82)}gx.globalAlpha=1;
+  flameDraw(rx,ry+17,flame);rocketDraw(rx,ry+16,sq);
   gx.restore();
   $("hAlt").textContent=TH?`${packPts()}`:fmt(alt);
   const lm=Math.log10(1+MAXKM);$("rmark").style.top=(100-Math.min(100,camLog/lm*100)).toFixed(2)+"%";
