@@ -646,6 +646,8 @@ input:focus{border-color:var(--sky);outline:none}
 .fuel b{font:700 22px "Space Grotesk",sans-serif;width:2.2ch;text-align:end}
 .fuel.low i{background:var(--flame)}.fuel.low b{color:var(--flame);animation:pu .5s ease-in-out infinite}
 input.bad{border-color:var(--flame);animation:qk .4s linear}
+#ans,#mans{caret-color:#ffd166;transition:box-shadow .35s ease-out,border-color .2s,text-shadow .35s ease-out}
+#ans.kp,#mans.kp{box-shadow:0 0 0 1px rgba(83,214,255,.35),0 0 14px rgba(83,214,255,.35);text-shadow:0 0 6px rgba(160,230,255,.55);transition:box-shadow .04s,text-shadow .04s}
 .go{background:var(--flame);color:#fff;border:0;border-radius:12px;padding:0 26px;min-height:52px;font-weight:700;font-family:"Space Grotesk",sans-serif;font-size:18px}
 .go:disabled{opacity:.5;cursor:default}
 .ghost{background:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 18px;min-height:44px}
@@ -2193,8 +2195,20 @@ function rumble(dur,power){const a=A();if(!a)return;const n=Math.floor(a.sampleR
   const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;s.buffer=b;f.type="lowpass";f.frequency.setValueAtTime(180,t);f.frequency.exponentialRampToValueAtTime(300+power*1600,t+dur*.5);f.frequency.exponentialRampToValueAtTime(120,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.12);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(a.destination);s.start(t);tone(55,0,dur*.8,"sawtooth",.06,40+power*90)}
 const SCALE=[523,587,659,784,880,1047,1175,1319,1568,1760];
+// soft "thock" key sound: shaped noise click + short low body, warm lowpass bus
+let kBus=null,kNoise=null,kLast=0;
+function keySnd(kind){const a=A();if(!a)return;try{const t=a.currentTime;if(t-kLast<.018)return;kLast=t;
+  if(!kBus){kBus=a.createBiquadFilter();kBus.type="lowpass";kBus.frequency.value=5200;kBus.Q.value=.3;const g=a.createGain();g.gain.value=.9;kBus.connect(g).connect(a.destination);
+    const n=Math.floor(a.sampleRate*.03),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++){const e=Math.pow(1-i/n,4);c[i]=(Math.random()*2-1)*e}kNoise=b}
+  const sp=kind==="s",bk=kind==="b",r=Math.random();
+  const ns=a.createBufferSource(),bp=a.createBiquadFilter(),ng=a.createGain();ns.buffer=kNoise;ns.playbackRate.value=.9+r*.25;
+  bp.type="bandpass";bp.frequency.value=sp?1300:bk?1700:2300+r*700;bp.Q.value=.9;ng.gain.value=sp?.16:bk?.1:.13;
+  ns.connect(bp).connect(ng).connect(kBus);ns.start(t);
+  const o=a.createOscillator(),og=a.createGain(),f=sp?120:bk?150:170+r*40;o.type="sine";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+.05);
+  og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(sp?.11:.075,t+.003);og.gain.exponentialRampToValueAtTime(.0005,t+(sp?.09:.06));
+  o.connect(og).connect(kBus);o.start(t);o.stop(t+.12)}catch(e){}}
 const sfx={
-  tick(){tone(1900+Math.random()*300,0,.03,"square",.025)},
+  tick(){keySnd("k")},
   launch(L){try{rumble(1.2+L*.25,L/5)}catch(e){}for(let i=0;i<=L;i++)tone(SCALE[Math.min(SCALE.length-1,i+L)],1+i*.11,.35,"triangle",.12);if(L===5){for(let i=0;i<8;i++)tone(1800+Math.random()*1600,1.7+i*.07,.25,"sine",.05)}},
   mile(){tone(1319,0,.9,"sine",.12);tone(1976,.12,1.1,"sine",.09)},
   finish(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,i>3?.9:.3,"triangle",.14));tone(262,0,1.6,"sawtooth",.04)},
@@ -2202,7 +2216,10 @@ const sfx={
 };
 const sb=$("snd");const paintSnd=()=>{sb.textContent=muted?"Sound off":"Sound on";sb.setAttribute("aria-pressed",String(!muted))};paintSnd();
 sb.addEventListener("click",()=>{muted=!muted;try{localStorage.setItem("liftoff-mute",muted?"1":"0")}catch(e){}paintSnd();sfx.click()});
-$("ans").addEventListener("keydown",e=>{if(e.key.length===1)sfx.tick()});
+// typing feedback (input event, so phone keyboards work too): sound + soft glow pulse
+function typeFx(el){let pT=0;el.addEventListener("input",e=>{if(el.readOnly)return;const it=e.inputType||"",d=e.data||"";
+  keySnd(it.startsWith("delete")?"b":d===" "?"s":"k");el.classList.add("kp");clearTimeout(pT);pT=setTimeout(()=>el.classList.remove("kp"),70)})}
+typeFx($("ans"));typeFx($("mans"));
 function drawMiles(km){
   const ML=MILES.filter(([k])=>k<=MAXKM);
   sky.style.setProperty("--cy",Math.round(44+ypct(10)*(sky.clientHeight-70-44))+"px");
