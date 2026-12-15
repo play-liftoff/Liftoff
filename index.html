@@ -298,20 +298,20 @@ header .mbtn{width:44px;height:44px;background:var(--card);border:1px solid var(
 
 .mlob{position:absolute;inset:0;z-index:2;pointer-events:none}
 .mlob>*{pointer-events:auto}
-.mlhead{position:absolute;left:50%;top:22px;transform:translateX(-50%);text-align:center;display:grid;gap:8px;pointer-events:none}
-.mtsm{font-size:clamp(20px,4vw,44px)}
+.mlhead{position:absolute;left:0;right:0;top:72px;text-align:center;display:grid;gap:8px;pointer-events:none}
+.mtsm{font-size:clamp(20px,4vw,44px);white-space:nowrap}
 .mtag{position:absolute;top:0;left:max(16px,calc(50% - 360px));background:rgba(6,11,30,.85);border:2px solid #1f2d5c;border-top:0;padding:6px 16px 8px;display:grid;gap:2px;min-width:110px}
 .mtag small{font:12px Silkscreen,monospace;letter-spacing:.2em;color:#9aa3c7}
 .mtag b{font:22px Silkscreen,monospace;font-weight:400;color:#53d6ff;letter-spacing:.1em}
-.mtag.mtr{left:auto;right:max(70px,calc(50% - 360px))}.mtag.mtr b{color:#ff8ac9}
+.mtag.mtr{left:auto;right:max(200px,calc(50% - 360px))}.mtag.mtr b{color:#ff8ac9}
 #mlobl{position:absolute;inset:0;pointer-events:none}
 .lbn{position:absolute;transform:translateX(-50%);font:12px Silkscreen,monospace;color:#e6ecff;text-shadow:0 2px 0 #02030a;white-space:nowrap;text-align:center}
 .lbn i{display:block;font-style:normal;color:#ff8ac9;font-size:12px;letter-spacing:2px}
 .lbn.open{color:#6b78a8}
-.mcodebox{position:absolute;right:16px;top:90px;width:300px}
+.mcodebox{position:absolute;right:16px;top:160px;width:300px}
 .mcodebox .mcode{font-size:40px;color:#53d6ff;text-align:left;text-shadow:0 0 14px rgba(83,214,255,.5)}
 .mlbot{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(620px,calc(100% - 32px));display:grid;gap:10px}
-.mlbot .mbig{min-height:70px;font-size:20px}
+.mlbot .mbig{min-height:70px;font-size:clamp(14px,4.2vw,20px);letter-spacing:clamp(.06em,1vw,.18em)}
 .mlbot .mbig:disabled{opacity:.6;cursor:default;transform:none}
 .mlrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mlrow .sp{flex:1}
@@ -325,7 +325,7 @@ header .mbtn{width:44px;height:44px;background:var(--card);border:1px solid var(
 .srow button{all:unset;cursor:pointer;color:#cfd8ff;font-size:16px;text-align:center;line-height:30px}
 .srow button:disabled{opacity:.25;cursor:default}
 #msetrows{display:grid;gap:6px}
-@media(max-width:900px){.mcodebox{position:absolute;right:auto;left:50%;transform:translateX(-50%);top:auto;width:min(300px,calc(100% - 32px));padding:10px}.mcodebox .mcode{font-size:28px}.mcodebox p,.mcodebox h3{display:none}.mtag.mtr{right:70px}.mtag{left:16px}.mlhead{top:64px}.mcodebox{bottom:200px}}
+@media(max-width:900px){.mcodebox{position:absolute;right:auto;left:50%;transform:translateX(-50%);top:auto;width:min(300px,calc(100% - 32px));padding:10px}.mcodebox .mcode{font-size:28px}.mcodebox p,.mcodebox h3{display:none}.mtag.mtr{right:70px}.mtag{left:16px}.mlhead{top:72px}.mcodebox{bottom:222px}.mlbot{bottom:60px}}
 </style>
 <section id="mp" hidden aria-label="Multiplayer">
   <canvas id="mc" aria-hidden="true"></canvas>
