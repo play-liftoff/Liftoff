@@ -45,9 +45,10 @@ button{cursor:pointer}
 <style>
 html.xmas .logo,html.xmas .mtitle{position:relative;display:inline-block}
 html.xmas .mlhead{justify-items:center}
+html.xmas .xlights{display:flex}
 html.xmas .mtitle::before{content:"";position:absolute;left:-.32em;top:-.42em;width:.75em;height:.62em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23e8262e' d='M1 5h10v2H1zM2 3h8v2H2zM4 2h5v1H4zM6 1h4v1H6zM8 0h2v1H8z'/%3E%3Cpath fill='%239e1620' d='M1 5h2v2H1zM2 3h2v2H2z'/%3E%3Cpath fill='%23fff' d='M0 7h12v3H0zM9 0h3v3H9z'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-16deg);pointer-events:none}
 html.xmas .logo::before{content:"";position:absolute;left:-.26em;top:-.36em;width:.7em;height:.58em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23e8262e' d='M1 5h10v2H1zM2 3h8v2H2zM4 2h5v1H4zM6 1h4v1H6zM8 0h2v1H8z'/%3E%3Cpath fill='%239e1620' d='M1 5h2v2H1zM2 3h2v2H2z'/%3E%3Cpath fill='%23fff' d='M0 7h12v3H0zM9 0h3v3H9z'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-16deg);image-rendering:pixelated;pointer-events:none}
-.xlights{position:absolute;top:0;left:0;right:0;height:26px;display:flex;justify-content:space-around;pointer-events:none;z-index:1;
+.xlights{position:absolute;top:0;left:0;right:0;height:26px;display:none;justify-content:space-around;pointer-events:none;z-index:1;
   background:radial-gradient(ellipse 40px 14px at 50% -6px,transparent 96%,#1f3a2a 97%,#1f3a2a 99%,transparent 100%) 0 0/calc(100%/14) 26px repeat-x}
 .xlights i{width:7px;height:10px;margin-top:7px;border-radius:45% 45% 50% 50%;background:#e8262e;box-shadow:0 0 8px 2px currentColor;color:#e8262e;animation:xbl 1.6s steps(1) infinite}
 .xlights i:nth-child(2n){margin-top:12px}
@@ -90,6 +91,9 @@ html.xmas .logo::before{content:"";position:absolute;left:-.26em;top:-.36em;widt
 #archBox p{margin:0;padding:14px 16px;color:#cfd8ff;font:15px/1.5 Inter,sans-serif}
 .arow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid #1c2a5e;color:#e6ecff;padding:12px 16px;min-height:52px;text-align:start;font:14px Silkscreen,monospace}
 .arow:hover{background:rgba(79,176,255,.1)}
+.erow b{color:#9fd6ff!important;font-size:18px}.erow span small{display:block;font:12px/1.4 Inter,sans-serif;color:#9aa3c7;margin-top:2px}
+.erow em{border:2px solid #2c3f8a;padding:5px 10px;color:#e6ecff!important}.erow.eon em{border-color:#35d0a5;color:#35d0a5!important}
+#archBox h3+h3,#archBox .erow+h3{border-top:2px solid #2c3f8a}
 .arow b{font-weight:400;color:#ff5a36}.arow em{font-style:normal;color:#9aa3c7;font-size:12px;white-space:nowrap}.arow em.ok{color:#35d0a5}
 .icorner{position:fixed;top:14px;right:14px;z-index:2}
 </style>
@@ -2917,8 +2921,12 @@ $("resume").addEventListener("click",()=>{showGame();$("ans").focus();headstart(
 
 // full-screen play view: pixel sky that darkens into space as you climb
 // ---- Christmas: on Dec 1 to Jan 6 (or ?xmas=1 / ?xmas=0). Snow, lights, and Santa crossing space ----
-const XMAS=(()=>{try{const q=new URLSearchParams(location.search).get("xmas");if(q!==null)return q!=="0"}catch(e){}const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)})();
-if(XMAS)document.documentElement.classList.add("xmas");
+const XSEASON=(()=>{const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)})();
+// the Christmas event: on by default in season; anyone can equip or unequip it from Archive > Events
+function xPref(){try{return localStorage.getItem("liftoff-ev-xmas")}catch(e){return null}}
+let XMAS=(()=>{try{const q=new URLSearchParams(location.search).get("xmas");if(q!==null)return q!=="0"}catch(e){}const p=xPref();return p==="on"?true:p==="off"?false:XSEASON})();
+function setXmas(on,save){XMAS=on;document.documentElement.classList.toggle("xmas",on);if(save)try{localStorage.setItem("liftoff-ev-xmas",on?"on":"off")}catch(e){}try{dispatchEvent(new Event("resize"))}catch(e){}}
+setXmas(XMAS,false);
 const XPAL={w:"#ffffff",e:"#d6e2f0",r:"#e8262e",d:"#9e1620",s:"#f4c9a0",k:"#141833",v:"#c9d2e6",g:"#ffd166",y:"#d9a032",b:"#7a4a26",B:"#8a5a34",L:"#b98b5c",p:"#35d0a5",q:"#4fb0ff",m:"#ff5ad1",n:"#ff2a2a"};
 const SANTA_SP=[
 "...........w..........",
@@ -2979,7 +2987,7 @@ function snowStep(st,F,W,H,dt,a,now){if(a<=0)return;const want=Math.min(240,Math
 function santaPass(now,per,dur,W,H,y0,y1){const cyc=Math.floor(now/per),ph=now%per;if(ph>dur)return null;const h=Math.sin(cyc*127.1+3.3)*43758.5,r=h-Math.floor(h);
   return{x:lerpX(-SANTA_W-30,W+30,ph/dur),y:H*(y0+(y1-y0)*r),cyc,k:ph/dur}}
 function lerpX(a,b,f){return a+(b-a)*f}
-function xLights(host){if(!XMAS||!host||host.querySelector(".xlights"))return;const d=document.createElement("div");d.className="xlights";d.setAttribute("aria-hidden","true");d.innerHTML="<i></i>".repeat(28);host.appendChild(d)}
+function xLights(host){if(!host||host.querySelector(".xlights"))return;const d=document.createElement("div");d.className="xlights";d.setAttribute("aria-hidden","true");d.innerHTML="<i></i>".repeat(28);host.appendChild(d)}
 let xFound=0;try{xFound=+localStorage.getItem("liftoff-santa")||0}catch(e){}
 function santaCaught(){xFound++;try{localStorage.setItem("liftoff-santa",xFound)}catch(e){}
   try{[[1319,0],[1568,.12],[1760,.24],[2093,.4],[1760,.56],[2093,.7]].forEach(([f,a])=>tone(f,a,.32,"triangle",.07));for(let k=0;k<8;k++)tone(2600+Math.random()*1800,.05+k*.07,.12,"sine",.025)}catch(e){}
@@ -3157,15 +3165,18 @@ function leave(m,dt){if(lift||leaving)return;if(m!==mode||m!=="daily")setMode(m,
   if(reduce){draw(performance.now());go()}else setTimeout(go,1300)}
 $("begin").addEventListener("click",()=>leave("daily"));
 $("iPractice").addEventListener("click",()=>leave("practice"));
+const EVENTS=[{id:"xmas",ic:"❄",name:"Christmas",desc:"Snow, lights, snowy pads and Santa in the sky",on:()=>XMAS,set:v=>setXmas(v,true)}];
+function evList(){return"<h3>EVENTS</h3>"+EVENTS.map(e=>`<button class="arow erow${e.on()?" eon":""}" data-ev="${e.id}" aria-pressed="${e.on()}"><b>${e.ic}</b><span>${esc(e.name)}<small>${esc(e.desc)}</small></span><em>${e.on()?"EQUIPPED ✓":"EQUIP"}</em></button>`).join("")}
 function archList(){
   const box=$("archBox"),rows=[],x=pdate(today);x.setDate(x.getDate()-1);
   const got=k=>{try{return savedRun(JSON.parse(localStorage.getItem(k)||"null"))}catch(e){return null}};
   while(ymd(x)>=ARCH_START){const s=ymd(x),a=got("liftoff-arch-"+s)||got("liftoff-"+s);
     const st=a&&a.length>=N?`<em class="ok">${esc(fmt(a.reduce((q,y)=>q+(+y.km||0),0)))}</em>`:a&&a.length?`<em>${a.length}/${N} done</em>`:"<em>not flown</em>";
     rows.push(`<button class="arow" data-d="${s}"><b>#${launchNo(s)}</b><span>${esc(niceDate(s))}</span>${st}</button>`);x.setDate(x.getDate()-1)}
-  box.innerHTML="<h3>ARCHIVE · PAST LAUNCHES</h3>"+(rows.join("")||`<p>No past launches yet. Today's Daily (Launch #${launchNo(today)}) shows up here tomorrow, and every day after that is kept.</p>`)}
+  box.innerHTML=evList()+"<h3>ARCHIVE · PAST LAUNCHES</h3>"+(rows.join("")||`<p>No past launches yet. Today's Daily (Launch #${launchNo(today)}) shows up here tomorrow, and every day after that is kept.</p>`)}
 $("iArch").addEventListener("click",()=>{const b=$("archBox"),o=b.hidden;if(o)archList();b.hidden=!o;$("iArch").setAttribute("aria-expanded",String(o));sfx.click();if(o)b.scrollIntoView({block:"nearest"})});
-$("archBox").addEventListener("click",e=>{const r=e.target.closest(".arow");if(r)leave("archive",r.dataset.d)});
+$("archBox").addEventListener("click",e=>{const ev=e.target.closest(".erow");if(ev){const x=EVENTS.find(q=>q.id===ev.dataset.ev);if(x){x.set(!x.on());sfx.click();const st=$("archBox").scrollTop;archList();$("archBox").scrollTop=st}return}
+  const r=e.target.closest(".arow");if(r)leave("archive",r.dataset.d)});
 document.querySelector("header h1").addEventListener("click",()=>{stopTimer();intro.hidden=false;document.body.style.overflow="hidden";info();scrollTo(0,0);raf=requestAnimationFrame(draw)});
 }
 $("status").textContent="Connecting to today's players…";
