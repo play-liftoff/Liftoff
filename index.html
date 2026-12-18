@@ -2796,8 +2796,8 @@ const facts={},xs={};
 function agg(i){
   const sr=!db&&SBS.stats&&SBS.key===mode+"|"+day&&Array.isArray(SBS.stats[i])?SBS.stats[i]:null;
   if(sr){const pid=ids[i],common=P[pid][1],bank=bankOf(pid),a=answers[i];let total=sr.length?+sr[0].total:0;
-    const list=sr.filter(r=>typeof r.answer==="string"&&r.answer&&((r.answer in common)||(r.answer in bank)||!isBad(r.answer))).map(r=>{const n=r.answer,share=n in common?common[n]/100:n in bank?BTS[bank[n]]:0;
-      const raw=bankRaw(pid,n),t=tierOf(share<.001?0:Math.max(.004,share));return{n,raw:raw[0].toUpperCase()+raw.slice(1),count:+r.n||0,tier:t.name,t}});
+    const list=sr.filter(r=>typeof r.answer==="string"&&r.answer&&((r.answer in common)||(r.answer in bank)||!isBad(r.answer))).map(r=>{const n=r.answer,share=n in common?common[n]:n in bank?bank[n]:FALLBACK;
+      const raw=bankRaw(pid,n),t=a&&a.n===n&&TC[a.tier]?TC[a.tier]:tierOf(share<.001?0:Math.max(.004,share));return{n,raw:raw[0].toUpperCase()+raw.slice(1),count:+r.n||0,tier:t.name,t}});
     if(mode!=="daily"&&a){total++;const e=a.n&&list.find(x=>x.n===a.n);if(e)e.count++;else{const t=TC[a.tier]||TIERS[0];list.push({n:a.n,raw:a.n?a.raw:"(no answer)",count:1,tier:t.name,t})}}
     else if(a&&a.n&&!list.find(x=>x.n===a.n)){const t=TC[a.tier]||TIERS[0];list.push({n:a.n,raw:a.raw,count:1,tier:t.name,t})}
     return{list:list.sort((x,y)=>y.count-x.count),total:Math.max(total,1),live:true}}
