@@ -2501,14 +2501,20 @@ const ckey=s=>{if(s in PSM)return PSM[s];if(s.replace(/ /g,"") in PSM)return PSM
 const AFX=[[/mountain|volcano|peak|hike|climb|range/i,["mount ","mt "],["mountains","mountain","range"]],[/river|flow|water/i,["river "],["river"]],[/lake/i,["lake "],["lake"]],
   [/island/i,["isle of "],["island","islands","isle"]],[/trophy|cup|award|prize|championship/i,[],["cup","trophy","award","prize"]],[/waterfall|falls/i,[],["falls"]],
   [/ocean|sea\b/i,[],["ocean","sea"]],[/desert/i,[],["desert"]],[/canyon/i,[],["canyon"]],[/park/i,[],["national park","park"]],[/city|cities|capital/i,[],["city"]]];
-const WORDQ=/letter|word|start|end|rhyme|spell|palindrome|silent|sound|syllable|vowel|\"|“/i;
+const WORDQ=/letter|word|start|end|rhyme|spell|palindrome|silent|sound|syllable|vowel|nickname/i;
 const CIX={};
 function cix(pid){if(CIX[pid])return CIX[pid];const m={},sh={},add=(k,s)=>{const c=ckey(k);if(!(c in m)||s>sh[c]){m[c]=k;sh[c]=s}};
   const cm=P[pid][1],bk=bankOf(pid);for(const k in cm)add(k,cm[k]);for(const k in bk)add(k,bk[k]);return CIX[pid]=m}
 // returns the listed answer a typed (normalized) answer means, or null
 function resolve(n,pid){const cm=P[pid][1],bk=bankOf(pid);if(n in cm||n in bk)return n;const q=P[pid][0];
   if(WORDQ.test(q)){const t=n.replace(/ /g,"");for(const k in cm)if(k.replace(/ /g,"")===t)return k;for(const k in bk)if(k.replace(/ /g,"")===t)return k;return null}
-  const ix=cix(pid);let r=ix[ckey(n)];if(r)return r;if(n.length<4)return null;
+  const ix=cix(pid);let r=ix[ckey(n)];if(r)return r;
+  if(!/famous|scientist|file extension|name|brand|company|character|singer|band|author|actor|player|person|president|emperor|king|queen/i.test(q)){// verb forms: "mew" = "mewing", "journal" = "journaling", "running" = "run", "bake" = "baking"
+    const sp=n.indexOf(" "),w=sp<0?n:n.slice(0,sp),rest=sp<0?"":n.slice(sp),c=[];
+    if(/ing$/.test(w)){const st=w.slice(0,-3);if(st.length>=3){c.push(st,st+"e");if(/(.)\1$/.test(st))c.push(st.slice(0,-1))}}
+    else if(w.length>=3&&/^[a-z]+$/.test(w)){c.push(w+"ing");if(/e$/.test(w)&&!/ee$/.test(w))c.push(w.slice(0,-1)+"ing");if(/[^aeiou][aeiou][bdgmnprt]$/.test(w))c.push(w+w.slice(-1)+"ing")}
+    for(const x of c)if((r=ix[ckey(x+rest)]))return r}
+  if(n.length<4)return null;
   for(const [re,pre,suf] of AFX){if(!re.test(q))continue;for(const a of pre)if((r=ix[ckey(a+n)]))return r;for(const a of suf)if((r=ix[ckey(n+" "+a)]))return r}
   return null}
 const JOKES=new Set(["ur mom","your mom","ur mum","your mum","yo mama","yo momma","ur dad","your dad","ur mother","your mother","idk","i dont know","i don t know","dunno","no idea","nothing","something","anything","everything","none","no","yes","lol","lmao","bruh","skip","pass","test","asdf","hi","hello","ok","okay","yeah","nope","me","you","him","her","them","it","this","that","stuff","thing","whatever","who care","idc","69","420","sus","among u","poop","pee","fart","butt"]);
