@@ -208,6 +208,8 @@ header .mbtn{width:44px;height:44px;background:var(--card);border:1px solid var(
 <style>
 #mp{position:fixed;inset:0;z-index:60;overflow:hidden;background:#02030a;color:#e6ecff;font-family:Silkscreen,monospace}
 #mp[hidden]{display:none}
+html.mpon,html.mpon body{overflow:hidden!important;height:100%;overscroll-behavior:none}
+#mp{height:100%;height:100dvh}
 #mc{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #mlab{position:absolute;inset:0;pointer-events:none}
 .ml{position:absolute;transform:translate(-50%,0);text-align:center;white-space:nowrap;font-size:12px;text-shadow:0 2px 0 #02030a}
@@ -3282,7 +3284,7 @@ function setG(patch){const g=Object.assign({},G||{},patch,{v:(G?G.v:0)+1});G=g;g
 function newRound(){const rr=(G.r||0)+1,used=new Set(G.used||[]),rnd=rng(code+G.seed+"r"+rr);let pid=0;
   const pool=P.map((_,i)=>i).filter(i=>!P[i][4]&&!used.has(i));pid=pool[Math.floor(rnd()*pool.length)];
   setG({ph:"round",r:rr,pid,left:HS_MS+ansMs(),used:[...(G.used||[]),pid].slice(-60),res:null})}
-function resolve(){const list=players(),A=G.ord.filter(p=>(G.hp[p]||0)>0),T={},raw={},cnt={};
+function endRound(){const list=players(),A=G.ord.filter(p=>(G.hp[p]||0)>0),T={},raw={},cnt={};
   for(const p of A){const q=list.find(x=>x.peer===p),a=q&&q.presence.a;if(a&&a.r===G.r&&typeof a.t==="number"&&a.t>=0&&typeof a.n==="string"){T[p]=Math.min(5,a.t|0);raw[p]=String(a.raw||a.n).slice(0,40);cnt[a.n]=(cnt[a.n]||0)+1;T["n"+p]=a.n}else{T[p]=-1;raw[p]=""}}
   for(const p of A)if(T[p]>=0&&cnt[T["n"+p]]>1)T[p]=Math.max(0,T[p]-1);
   const hp=Object.assign({},G.hp),rnd=rng(code+G.seed+"s"+G.r),sh=[];
@@ -3296,7 +3298,7 @@ function hostCheck(){if(!isHost||!G)return;const el=Date.now()-hostT;
   if(G.ph==="intro"&&el>=INTRO_MS)newRound();
   else if(G.ph==="round"){const list=players(),A=G.ord.filter(p=>(G.hp[p]||0)>0);
     const done=A.every(p=>{const q=list.find(x=>x.peer===p);return !q||(q.presence.a&&q.presence.a.r===G.r)});
-    if(done&&el>HS_MS||el>=HS_MS+ansMs()+1500)resolve()}
+    if(done&&el>HS_MS||el>=HS_MS+ansMs()+1500)endRound()}
   else if(G.ph==="reveal"&&el>=G.left){if(G.over)setG({ph:"over"});else newRound()}}
 // ---- everyone ----
 function onG(){const key=G.v;if(key===lastKey)return;lastKey=key;lastG=G;
@@ -3501,13 +3503,14 @@ $("mjoin").addEventListener("click",()=>{const c=$("mcodein").value.toUpperCase(
 $("mbegin").addEventListener("click",()=>{if(!isHost)return;const set=Object.assign({},mySet),list=players().slice(0,set.seats),ord=list.map(p=>p.peer),hp={};ord.forEach(p=>hp[p]=set.hp);
   setG({ph:"intro",ord,hp,set,r:0,used:(G&&G.used)||[],seed:r(1e9),res:null,over:false,left:INTRO_MS});MR.presence({a:null}).catch(()=>{})});
 $("magain").addEventListener("click",()=>{if(isHost)setG({ph:"lobby",ord:null,r:0,res:null})});
-function quit(){clearInterval(hostI);clearInterval(tickI);clearInterval(hsI);if(MR){MR.leave().catch(()=>{});MR=null}G=null;mp.hidden=true;cancelAnimationFrame(mraf);
+function quit(){clearInterval(hostI);clearInterval(tickI);clearInterval(hsI);if(MR){MR.leave().catch(()=>{});MR=null}G=null;mp.hidden=true;mpLock(false);cancelAnimationFrame(mraf);
   $("mstart").hidden=false;$("mlobby").hidden=true;$("msetp").hidden=true;$("mhowp").hidden=true;$("mover").hidden=true;$("mcard").hidden=true;$("mbar").hidden=true;$("mready").hidden=true;$("mlab").innerHTML="";
   const it=$("intro");it.hidden=false;document.body.style.overflow="hidden"}
 $("mquit").addEventListener("click",quit);
 $("mRoyale").addEventListener("click",()=>$("iMulti").click());$("mleave").addEventListener("click",quit);
-$("iMulti").addEventListener("click",()=>{hangar();hangarAnim();try{$("mname").value=localStorage.getItem("liftoff-name")||""}catch(e){}sfx.click();mp.hidden=false;mSize();cancelAnimationFrame(mraf);mraf=requestAnimationFrame(mDraw);$("mname").focus()});
-addEventListener("resize",()=>{if(!mp.hidden)mSize()});
+$("iMulti").addEventListener("click",()=>{hangar();hangarAnim();try{$("mname").value=localStorage.getItem("liftoff-name")||""}catch(e){}sfx.click();mp.hidden=false;mpLock(true);mSize();cancelAnimationFrame(mraf);mraf=requestAnimationFrame(mDraw);if(!matchMedia("(pointer:coarse)").matches)$("mname").focus()});
+function mpLock(on){const v=document.querySelector('meta[name="viewport"]');document.documentElement.classList.toggle("mpon",on);if(v)v.content="width=device-width, initial-scale=1"+(on?", interactive-widget=resizes-content":"");scrollTo(0,0)}
+addEventListener("resize",()=>{if(!mp.hidden){mSize();scrollTo(0,0)}});if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(!mp.hidden){mSize();if(document.activeElement===document.body)scrollTo(0,0)}});
 }
 
 // ===== Menu =====
