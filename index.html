@@ -604,6 +604,11 @@ body.fin .mile:not(.hit){border-top-color:rgba(255,255,255,.1)}
 .dots i.c{animation:pu 1s ease-in-out infinite}
 @keyframes pu{50%{transform:scale(1.35)}}
 #log li:last-child.new{animation:pi .5s ease-out}
+#lbl{margin:6px 0 8px}#lbl li{padding:6px 12px}#lbl li.me{outline:1px solid var(--sky)}
+#lbl .rk{display:inline-block;min-width:2.2em;color:var(--mute)}
+#lbme{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+#lbme input{flex:1 1 140px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}
+#lbme button{min-height:40px}
 .snd{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:44px;padding:0 16px}
 </style>
 <main class="wrap stage">
@@ -769,6 +774,7 @@ body.fin .sky .alt b{font-family:Silkscreen,monospace;font-weight:400;text-shado
       <h2 id="doneT"></h2>
       <p id="doneS"></p>
       <div class="nextl" id="nextL" hidden><span class="nl1">NEXT LAUNCH IN</span><b id="nextT">--:--:--</b><span class="nl2">New prompts at midnight, your time</span></div>
+      <div class="key" id="lb" hidden><h3 id="lbh">Today's top flights</h3><ol id="lbl"></ol><div id="lbme"></div></div>
       <div class="key"><h3>Flight key · % of players with the same answer</h3><div id="legend"></div></div>
       <div id="xpl"></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="go" id="copy">Copy result</button><button class="ghost" id="again" hidden>New practice run</button></div>
@@ -2680,6 +2686,46 @@ function miss(){if(isDone())return;clearTimeout(flT);$("flash").classList.remove
 function nope(msg){if(timedOut){miss();return}const fl=$("flash");fl.classList.remove("fade");fl.innerHTML=`<b>${esc(msg)}</b> Try another answer.`;clearTimeout(flT);flT=setTimeout(()=>{fl.classList.add("fade");flT=setTimeout(()=>{fl.classList.remove("fade");fl.innerHTML="&nbsp;"},500)},1000);tone(220,0,.18,"square",.06,150);tone(160,.16,.25,"square",.06,110);
   const f=$("ans");f.classList.remove("bad");void f.offsetWidth;f.classList.add("bad");f.select()}
 
+
+// ---- shared stats (Supabase): finished dailies send answers + score anonymously; the page only reads totals back ----
+const SB_URL="https://jdkgfbyhbwrrgysivpff.supabase.co",SB_KEY="sb_publishable_sqg_rbv55JWX7ReQ1AJ9kg_IUZnjfYy",MINSTAT=20;
+const PID=(()=>{let v=null;try{v=localStorage.getItem("liftoff-pid")}catch(e){}
+  if(!v||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v)){v=crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});try{localStorage.setItem("liftoff-pid",v)}catch(e){}}return v})();
+async function sbq(path,body){const r=await fetch(SB_URL+"/rest/v1/"+path,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(body)});
+  if(r.status===409)return null;if(!r.ok)throw new Error("sb "+r.status);const t=await r.text();return t?JSON.parse(t):null}
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let SBS={key:null,busy:false,stats:null,dist:null,lb:null,err:false};
+const sbOn=()=>!db&&(mode==="daily"||mode==="archive")&&isDone();
+async function sbSubmit(){if(mode!=="daily"||lsGet("liftoff-sent-"+today))return;
+  const rows=answers.map((a,i)=>({day:today,prompt:P[ids[i]][0],answer:String(a.n||"").slice(0,60),player:PID})).filter(r=>r.answer);
+  await Promise.all([rows.length?sbq("answers",rows):null,sbq("scores",{day:today,player:PID,score:Math.max(0,Math.round(total()))})]);lsSet("liftoff-sent-"+today,"1")}
+async function sbLoad(key){SBS={key,busy:true,stats:null,dist:null,lb:null,err:false};
+  try{await sbSubmit().catch(()=>{});
+    const [st,dist,lb]=await Promise.all([Promise.all(ids.slice(0,N).map(i=>sbq("rpc/answer_stats",{d:day,p:P[i][0]}).catch(()=>null))),sbq("rpc/score_stats",{d:day}),sbq("rpc/leaderboard",{d:day})]);
+    if(SBS.key!==key)return;SBS.stats=st;SBS.dist=dist||[];SBS.lb=lb||[]}catch(e){if(SBS.key===key)SBS.err=true}
+  if(SBS.key===key){SBS.busy=false;if(sbOn())sbPaint()}}
+function sbPaint(){if(!sbOn()){$("lb").hidden=true;return}
+  const key=mode+"|"+day;if(SBS.key!==key){sbLoad(key);$("lb").hidden=true;return}
+  if(SBS.busy||SBS.err){$("lb").hidden=true;return}
+  const km=Math.round(total()),mine=mode==="daily";
+  // rank among everyone else who finished this day
+  if(SBS.dist){let tot=0,below=0;for(const r of SBS.dist){const n=+r.n||0;tot+=n;if(r.score<km)below+=n}const others=mine?Math.max(0,tot-1):tot;
+    const el=$("doneS"),base=el.dataset.base||el.textContent;const when=mine?"today":"that day";
+    el.textContent=base+(others?` You flew higher than ${Math.round(below/others*100)}% of ${others.toLocaleString("en-US")} other player${others>1?"s":""} ${when}.`:mine?" You're the first to finish today.":" Nobody else has a recorded flight for that day.")}
+  explorer();
+  // leaderboard
+  const lb=SBS.lb||[],myName=lsGet("liftoff-lbname-"+day);$("lbh").textContent=mine?"Today's top flights":"Top flights that day";
+  $("lbl").innerHTML=lb.length?lb.map((r,i)=>{const nm=r.name&&!isBad(r.name)?r.name:"Anonymous pilot";return`<li${mine&&myName&&r.name===myName&&r.score===km?' class="me"':""}><span><span class="rk">${i+1}.</span>${esc(nm)}</span><em>${esc(fmt(r.score))}</em></li>`}).join(""):`<li><span>No names on the board yet.</span></li>`;
+  const me=$("lbme");
+  if(!mine)me.innerHTML="";
+  else if(myName)me.textContent=`You're on the board as ${myName}.`;
+  else if(!lsGet("liftoff-sent-"+today))me.textContent="";
+  else if(!me.querySelector("input")){me.innerHTML=`<input id="lbn" maxlength="14" placeholder="Your name" aria-label="Name for the leaderboard"><button class="ghost" id="lbgo" type="button">Add my name</button><span id="lberr"></span>`;
+    $("lbn").value=(lsGet("liftoff-name")||"").slice(0,14);
+    $("lbgo").onclick=async()=>{const nm=$("lbn").value.trim().replace(/\s+/g," ");if(!nm){$("lberr").textContent="Type a name first.";return}if(isBad(nm)){$("lberr").textContent="Pick a different name.";return}
+      $("lbgo").disabled=true;$("lberr").textContent="Saving…";
+      try{await sbq("rpc/set_name",{d:today,p:PID,n:nm});lsSet("liftoff-lbname-"+today,nm);lsSet("liftoff-name",nm);SBS.key=null;sbPaint()}catch(e){$("lbgo").disabled=false;$("lberr").textContent="Couldn't save. Try again."}}}
+  $("lb").hidden=false}
 function render(){
   let k=answers.length;const km=total();
   $("dateLbl").textContent=mode==="daily"?"Daily · "+d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}):mode==="archive"?`Archive · Launch #${launchNo(day)} · ${niceDate(day)}`:"Practice run";
@@ -2690,17 +2736,18 @@ function render(){
   $("dots").style.display=fixed()?"":"none";$("landRow").hidden=mode!=="practice"||fin;$("land").textContent=TH?`QUIT & SEE YOUR ${TH.run}`:"LAND AND SEE YOUR FLIGHT";
   $("play").style.display=fin?"none":"";$("done").style.display=fin?"flex":"none";
   {const was=document.body.classList.contains("fin");document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px");document.body.classList.toggle("fin",fin);$("nextBox").hidden=!fin;if(!was&&fin)scrollTo(0,0);if(was!==fin)requestAnimationFrame(()=>drawMiles(total()))}
-  $("again").hidden=mode!=="practice";
+  $("again").hidden=mode!=="practice";if(!fin)$("lb").hidden=true;
   if(!fin){if(hold&&k>0)k--;$("count").textContent=TH?(mode==="pack"?`${TH.run} #${packNo} · ${TH.leg} ${k+1} of ${N}`:`${TH.run} #${packNo} · ${TH.leg} ${k+1}`):P[ids[k]][2]+" · "+(fixed()?`Prompt ${k+1} of ${N}`:`Prompt ${k+1} · endless`);const pr=$("prompt");if(pr.textContent!==P[ids[k]][0]){pr.textContent=P[ids[k]][0];pr.classList.remove("in");void pr.offsetWidth;pr.classList.add("in")}}
   else{$("doneT").textContent="You reached: "+milestone(km);
     let s=`Total altitude ${fmt(km)}.`;
     if(mode==="practice")s=`${answers.length} prompt${answers.length===1?"":"s"}, total altitude ${fmt(km)}.`;
     if(fixed()){const kms=plays.filter(p=>p.id!==me).map(p=>{const t=dayEntry(p);return t&&t.km}).filter(x=>typeof x==="number");
-      if(kms.length)s+=` You flew higher than ${Math.round(kms.filter(x=>x<km).length/kms.length*100)}% of ${kms.length} other player${kms.length>1?"s":""} ${mode==="archive"?"that day":"today"}.`;else s+=" You're the first to finish today.";if(mode!=="daily")s+=" Come back tomorrow for new prompts."}
-    $("doneS").textContent=s;$("nextL").hidden=mode!=="daily";tickNext();
+      if(kms.length)s+=` You flew higher than ${Math.round(kms.filter(x=>x<km).length/kms.length*100)}% of ${kms.length} other player${kms.length>1?"s":""} ${mode==="archive"?"that day":"today"}.`;else if(db)s+=" You're the first to finish today.";if(mode!=="daily")s+=" Come back tomorrow for new prompts."}
+    $("doneS").textContent=s;$("doneS").dataset.base=s;$("nextL").hidden=mode!=="daily";tickNext();
     const cnt={};answers.forEach(a=>cnt[a.tier]=(cnt[a.tier]||0)+1);
     explorer();
     $("legend").innerHTML=[...TIERS].reverse().map(t=>`<div class="krow${cnt[t.name]?" on":""}"><i style="background:${t.col}"></i><span class="kr" style="color:${t.col}">${t.range}</span><span><b>${t.name}.</b> ${t.blurb}</span><span class="kn">${cnt[t.name]?"×"+cnt[t.name]:""}</span></div>`).join("")}
+    sbPaint();
   drawMiles(km);
 }
 
@@ -2747,6 +2794,13 @@ $("f").addEventListener("submit",async e=>{e.preventDefault();
 // answer explorer: what everyone else said today
 const facts={},xs={};
 function agg(i){
+  const sr=!db&&SBS.stats&&SBS.key===mode+"|"+day&&Array.isArray(SBS.stats[i])?SBS.stats[i]:null;
+  if(sr){const pid=ids[i],common=P[pid][1],bank=bankOf(pid),a=answers[i];let total=sr.length?+sr[0].total:0;
+    const list=sr.filter(r=>typeof r.answer==="string"&&r.answer&&((r.answer in common)||(r.answer in bank)||!isBad(r.answer))).map(r=>{const n=r.answer,share=n in common?common[n]/100:n in bank?BTS[bank[n]]:0;
+      const raw=bankRaw(pid,n),t=tierOf(share<.001?0:Math.max(.004,share));return{n,raw:raw[0].toUpperCase()+raw.slice(1),count:+r.n||0,tier:t.name,t}});
+    if(mode!=="daily"&&a){total++;const e=a.n&&list.find(x=>x.n===a.n);if(e)e.count++;else{const t=TC[a.tier]||TIERS[0];list.push({n:a.n,raw:a.n?a.raw:"(no answer)",count:1,tier:t.name,t})}}
+    else if(a&&a.n&&!list.find(x=>x.n===a.n)){const t=TC[a.tier]||TIERS[0];list.push({n:a.n,raw:a.raw,count:1,tier:t.name,t})}
+    return{list:list.sort((x,y)=>y.count-x.count),total:Math.max(total,1),live:true}}
   const ps=[];for(const p of plays){if(p.id===me)continue;const t=dayEntry(p);if(t)ps.push(t)}
   ps.push({answers:answers.map(a=>a.n),raws:answers.map(a=>a.raw),tiers:answers.map(a=>a.tier)});
   const g={};let total=0;
@@ -2759,9 +2813,9 @@ function agg(i){
   list.sort((a,b)=>rank(b)-rank(a)||a.count-b.count||a.raw.localeCompare(b.raw));
   return{list,total}}
 function xRow(i){
-  const a=answers[i],t=TC[a.tier]||TIERS[0],{list,total}=agg(i),same=a.n?(list.find(e=>e.n===a.n)||{count:1}).count-1:0;
+  const a=answers[i],t=TC[a.tier]||TIERS[0],{list,total,live}=agg(i),same=a.n?(list.find(e=>e.n===a.n)||{count:1}).count-1:0;
   const st=xs[i]||(xs[i]={open:false,f:"All",q:""});
-  let h=`<div class="xp" data-i="${i}"><button class="xh" aria-expanded="${st.open}"><small>${esc(P[ids[i]][0])}</small><b><i style="background:${t.col}"></i>${esc(a.raw)}</b><em style="color:${t.col}">+${esc(fmt(a.km))}</em><span>${a.n?(same?`<strong>${same}</strong> other player${same>1?"s":""} chose this`:"No other player chose this"):"Out of fuel"} · ${total} player${total>1?"s":""} answered</span></button>`;
+  let h=`<div class="xp" data-i="${i}"><button class="xh" aria-expanded="${st.open}"><small>${esc(P[ids[i]][0])}</small><b><i style="background:${t.col}"></i>${esc(a.raw)}</b><em style="color:${t.col}">+${esc(fmt(a.km))}</em><span>${a.n?(same?`<strong>${same}</strong> other player${same>1?"s":""} chose this`:"No other player chose this"):"Out of fuel"}${live&&a.n&&total>=MINSTAT?` (${Math.max(1,Math.round((same+1)/total*100))}%)`:""} · ${total.toLocaleString("en-US")} player${total>1?"s":""} answered</span></button>`;
   if(st.open){
     const cnt={All:total};list.forEach(e=>cnt[e.tier]=(cnt[e.tier]||0)+e.count);
     const chips=["All",...[...TIERS].reverse().map(x=>x.name),"Out of fuel"].filter(k=>k==="All"||cnt[k]);
@@ -2806,7 +2860,7 @@ Reply only with a JSON object mapping each answer exactly as given to its fact.`
     const nb=$("xpl").querySelector(`.xp[data-i="${i}"]`);if(nb&&xs[i].open)xList(nb)}catch(e){facts[i]={}}}
 function explorer(){
   const el=$("xpl");if(!fixed()||!isDone()){el.innerHTML="";return}
-  el.innerHTML=`<h3>Today's answers · tap one to see what everyone said</h3>`+answers.map((_,i)=>xRow(i)).join("")+(db?"":`<p class="xf">Sign in to Claude to see other players' answers.</p>`);
+  el.innerHTML=`<h3>Today's answers · tap one to see what everyone said</h3>`+answers.map((_,i)=>xRow(i)).join("")+(db||SBS.stats?"":`<p class="xf">${SBS.err?"Couldn't load other players' answers right now.":"Loading other players' answers…"}</p>`);
   el.querySelectorAll(".xp").forEach(b=>{if(xs[b.dataset.i]&&xs[b.dataset.i].open)xList(b)})}
 async function refreshPlays(){if(!db)return;try{const snap=await db.collection("plays").get();plays=snap.docs.map(x=>Object.assign({id:x.id},x.data()));explorer()}catch(e){}}
 $("xpl").addEventListener("click",e=>{
