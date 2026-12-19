@@ -3390,7 +3390,8 @@ const lobbyMusic=(()=>{let on=false,bus=null,step=0,next=0,timer=0,want=(()=>{tr
   return{set(x){x=x&&want&&!muted;if(x)start();else stop()},toggle(){want=!want;try{localStorage.setItem("liftoff-music",want?"1":"0")}catch(e){}paint();if(!want)stop()},paint}})();
 $("mmus").addEventListener("click",()=>lobbyMusic.toggle());lobbyMusic.paint();
 setInterval(()=>lobbyMusic.set(!mp.hidden&&!document.hidden&&(!$("mstart").hidden||!$("mlobby").hidden)),300);
-function mDraw(now){
+function mDraw(now){try{mDrawFrame(now)}catch(e){console.error("royale frame",e)}finally{if(!mp.hidden){cancelAnimationFrame(mraf);mraf=requestAnimationFrame(mDraw)}}}
+function mDrawFrame(now){
   let t=1;const ord=G&&Array.isArray(G.ord)?G.ord:[];
   if(G&&G.ph==="intro")t=Math.min(1,(now-introT0)/INTRO_MS);
   const sk=1,[top,bot]=skyAt(sk);for(let i=0;i<14;i++)mR(rgb(mixc(top,bot,i/13)),0,i*mH/14,mW,mH/14+1);
@@ -3540,7 +3541,7 @@ function starDraw(cx,cy,r,f,now){
   const hot=f<.45?mixc([255,120,40],[255,214,90],f/.45):f<.75?mixc([255,214,90],[255,250,235],(f-.45)/.3):mixc([255,250,235],[150,210,255],(f-.75)/.25);
   const pulse=1+.08*Math.sin(now/1000*Math.PI*2*(1.2+f*f*7))*(.4+f),rr=r*pulse;
   // corona
-  for(let k=4;k>=1;k--){mx.globalAlpha=.06*k*(.5+f);mx.fillStyle=rgb(hot);mx.beginPath();mx.arc(cx,cy,rr*(1+k*.17),0,6.3);mx.fill()}mx.globalAlpha=1;
+  for(let k=4;k>=1;k--){mx.globalAlpha=.06*k*(.5+f);mx.fillStyle=rgb(hot);mx.beginPath();mx.arc(cx,cy,Math.max(0,rr*(1+k*.17)),0,6.3);mx.fill()}mx.globalAlpha=1;
   // body, drawn as pixel rows
   const R0=Math.round(rr);for(let y=-R0;y<=R0;y++){const w=Math.round(Math.sqrt(R0*R0-y*y));const shade=1-.25*((y+R0)/(2*R0));mR(rgb(mixc([60,20,10],hot,Math.min(1,.55+shade*.5))),cx-w,cy+y,w*2+1,1)}
   mR(rgb(mixc(hot,[255,255,255],.6)),cx-R0*.45,cy-R0*.5,Math.max(1,R0*.35),Math.max(1,R0*.22));
@@ -3552,7 +3553,7 @@ function starDraw(cx,cy,r,f,now){
 let cyOff=0;
 function novaDraw(now){const {cx,cy,Rx,Ry,R}=novaLayout(now);cyOff=cy-mH/2;const n=(G.ord||[]).length,f=novaHeat();
   let sx=0,sy=0;if(G.ph==="round"&&f>.8){const s=(f-.8)*6;sx=(Math.random()-.5)*s;sy=(Math.random()-.5)*s}
-  if(nBoom&&now-nBoom.t0<600){const s=(1-(now-nBoom.t0)/600)*8;sx+=(Math.random()-.5)*s;sy+=(Math.random()-.5)*s}
+  if(nBoom&&now-nBoom.t0<600){const s=Math.min(1,1-(now-nBoom.t0)/600)*8;sx+=(Math.random()-.5)*s;sy+=(Math.random()-.5)*s}
   mx.save();mx.translate(Math.round(sx),Math.round(sy));
   // orbit ring
   mx.globalAlpha=.25;for(let k=0;k<120;k++){const a=k/120*6.283+now/9000;if(k%2)mR("#4fb0ff",cx+Math.cos(a)*Rx,cy+Math.sin(a)*Ry,1,1)}mx.globalAlpha=1;
@@ -3569,9 +3570,9 @@ function novaDraw(now){const {cx,cy,Rx,Ry,R}=novaLayout(now);cyOff=cy-mH/2;const
     // tether: a jittery dotted beam toward whoever holds it
     const d=Math.hypot(hx-cx,hy+8-cy),steps=Math.floor(d/2);for(let s=0;s<steps;s++){if((s+Math.floor(now/60))%3===0)continue;const k=s/steps,j=Math.sin(now/40+s)*f*1.5;mx.globalAlpha=.35+.4*f;mR(hot,lerp(cx,hx,k)+j,lerp(cy,hy+8,k)-j,1,1)}mx.globalAlpha=1}
   if(nPass&&now-nPass.t0<380&&P2[nPass.f]&&P2[nPass.to]){const k=(now-nPass.t0)/380,a=P2[nPass.f],b=P2[nPass.to];for(let j=0;j<6;j++){const kk=Math.max(0,k-j*.05);mx.globalAlpha=1-j/6;mR(j?"#ffd166":"#fff",lerp(a[0],b[0],kk)-1,lerp(a[1],b[1],kk)+6-1,3,3)}mx.globalAlpha=1}
-  if(G.ph==="round"&&now-nPokeT<500){mx.globalAlpha=1-(now-nPokeT)/500;mx.strokeStyle="#c58cff";mx.beginPath();mx.arc(cx,cy,r*1.6+(now-nPokeT)/20,0,6.3);mx.stroke();mx.globalAlpha=1}
+  if(G.ph==="round"&&now-nPokeT<500){mx.globalAlpha=1-(now-nPokeT)/500;mx.strokeStyle="#c58cff";mx.beginPath();mx.arc(cx,cy,Math.max(0,r*1.6+(now-nPokeT)/20),0,6.3);mx.stroke();mx.globalAlpha=1}
   if(ign>0&&G.ph!=="boom"&&G.ph!=="over")starDraw(cx,cy,r,f,now);
-  if(G.ph==="boom"&&nBoom){const k=(now-nBoom.t0)/1000;if(k<1.6){for(let i=0;i<3;i++){const rr=k*Rx*(1+i*.45);mx.globalAlpha=Math.max(0,.9-k*.6-i*.2);mx.strokeStyle=i?"#8fd3ff":"#fff";mx.lineWidth=2;mx.beginPath();mx.arc(cx,cy,rr,0,6.3);mx.stroke()}mx.lineWidth=1;mx.globalAlpha=1}
+  if(G.ph==="boom"&&nBoom){const k=Math.max(0,(now-nBoom.t0)/1000);if(k<1.6){for(let i=0;i<3;i++){const rr=Math.max(0,k*Rx*(1+i*.45));mx.globalAlpha=Math.max(0,.9-k*.6-i*.2);mx.strokeStyle=i?"#8fd3ff":"#fff";mx.lineWidth=2;mx.beginPath();mx.arc(cx,cy,rr,0,6.3);mx.stroke()}mx.lineWidth=1;mx.globalAlpha=1}
     if(k<.25){mx.globalAlpha=(.25-k)*3;mR("#ffffff",0,0,mW,mH);mx.globalAlpha=1}
     const rr=Math.max(0,r0*(1-k*1.5));if(rr>0)starDraw(cx,cy,rr,.3,now)}
   // particles
