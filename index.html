@@ -2590,11 +2590,14 @@ function pickOld(dt){const rank=f=>P.map((_,i)=>i).filter(i=>P[i][3]<=dt&&f(i)).
 // because prompts added later carry an "@date" and only affect days from that date on.
 const NOREP_START="2026-12-14",schedule={};
 const FRIENDLY=i=>{const c=P[i][2];return ["Places","Combos","Actions","Synonyms","Rhymes","Compounds"].includes(c)||(c==="Letters"&&P[i][0].includes("starts with"))};
+// retired prompts: never picked on or after the given date, so past dailies stay exactly as they were
+const RETIRE={"A palindrome":"2026-12-20"};
+const gone=(i,d)=>{const r=RETIRE[P[i][0]];return !!r&&(d||ymd(new Date()))>=r};
 function pick(dt){
   if(dt<NOREP_START)return pickOld(dt);if(schedule[dt])return schedule[dt];
   const used=new Set(pickOld("2026-12-13"));const x=pdate(NOREP_START);let s="";
   while((s=ymd(x))<=dt){
-    if(!schedule[s]){const rank=f=>P.map((_,i)=>i).filter(i=>P[i][3]<=s&&!used.has(i)&&f(i)).map(i=>[rng(s+"|"+P[i][0])(),i]).sort((a,b)=>a[0]-b[0]).map(e=>e[1]);
+    if(!schedule[s]){const rank=f=>P.map((_,i)=>i).filter(i=>P[i][3]<=s&&!used.has(i)&&!gone(i,s)&&f(i)).map(i=>[rng(s+"|"+P[i][0])(),i]).sort((a,b)=>a[0]-b[0]).map(e=>e[1]);
       let main=rank(i=>!P[i][4]),gen=rank(i=>P[i][4]&&FRIENDLY(i));
       if(main.length+gen.length<N){used.clear();main=rank(i=>!P[i][4]);gen=rank(i=>P[i][4])}
       const out=[],seen=new Set();for(const i of main){if(seen.has(P[i][2]))continue;seen.add(P[i][2]);out.push(i);if(out.length===(gen.length?N-1:N))break}
@@ -2605,7 +2608,7 @@ function pick(dt){
     schedule[s].forEach(i=>used.add(i));x.setDate(x.getDate()+1)}
   return schedule[dt]}
 let packCat=null,TH=null,thBG=null,packNo=1;
-function endless(){const r=rng("p"+Math.random()),sh=f0=>{const f=i=>f0(i)&&(!packCat||P[i][2]===packCat);const a=P.map((_,i)=>i).filter(f);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function endless(){const r=rng("p"+Math.random()),sh=f0=>{const f=i=>f0(i)&&!gone(i)&&(!packCat||P[i][2]===packCat);const a=P.map((_,i)=>i).filter(f);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   let q=[];for(let k=0;k<(packCat?25:3);k++){const m=sh(i=>!P[i][4]),g=sh(i=>P[i][4]);for(let i=0;i<Math.max(m.length,g.length);i++){if(i<m.length)q.push(m[i]);if(i<g.length)q.push(g[i])}}return q}
 const tierOf=share=>TIERS.find(t=>share>=t.min);
 const milestone=km=>{let m="On the launch pad";for(const [k,n] of MILES)if(km>=k)m=n;return m};
@@ -3434,7 +3437,7 @@ function labels(now,P2){const box=$("mlab");if(!G||!Array.isArray(G.ord)||G.ph==
 // ---- host ----
 function setG(patch){const g=Object.assign({},G||{},patch,{v:(G?G.v:0)+1});G=g;gAt=performance.now();hostT=Date.now();MR.presence({g}).catch(()=>{});onG()}
 function newRound(){const rr=(G.r||0)+1,used=new Set(G.used||[]),rnd=rng(code+G.seed+"r"+rr);let pid=0;
-  const pool=P.map((_,i)=>i).filter(i=>!P[i][4]&&!used.has(i));pid=pool[Math.floor(rnd()*pool.length)];
+  const pool=P.map((_,i)=>i).filter(i=>!P[i][4]&&!used.has(i)&&!gone(i));pid=pool[Math.floor(rnd()*pool.length)];
   setG({ph:"round",r:rr,pid,left:HS_MS+ansMs(),used:[...(G.used||[]),pid].slice(-60),res:null})}
 function endRound(){const list=players(),A=G.ord.filter(p=>(G.hp[p]||0)>0),T={},raw={},cnt={};
   for(const p of A){const q=list.find(x=>x.peer===p),a=q&&q.presence.a;if(a&&a.r===G.r&&typeof a.t==="number"&&a.t>=0&&typeof a.n==="string"){T[p]=Math.min(5,a.t|0);raw[p]=String(a.raw||a.n).slice(0,40);cnt[a.n]=(cnt[a.n]||0)+1;T["n"+p]=a.n}else{T[p]=-1;raw[p]=""}}
@@ -3465,7 +3468,7 @@ function nNext(from,dir){const o=G.ord,i0=o.indexOf(from);for(let k=1;k<=o.lengt
 function nElapsed(){return performance.now()-nT0}
 function nSet(patch){patch.el0=nElapsed();setG(patch)}
 function nPrompt(holder){const rr=(G.pr||0)+1,used=new Set(G.used||[]),rnd=rng(code+G.seed+"n"+rr);
-  const pool=P.map((_,i)=>i).filter(i=>!P[i][4]&&!used.has(i)&&Object.keys(P[i][1]).length+Object.keys(bankOf(i)).length>=12);const pid=pool[Math.floor(rnd()*pool.length)];
+  const pool=P.map((_,i)=>i).filter(i=>!P[i][4]&&!used.has(i)&&!gone(i)&&Object.keys(P[i][1]).length+Object.keys(bankOf(i)).length>=12);const pid=pool[Math.floor(rnd()*pool.length)];
   const fz=14000+Math.floor(rnd()*18000);nT0=performance.now();
   nSet({ph:"round",pr:rr,r:rr,pid,holder,dir:G.dir||1,k:(G.k||0)+1,said:[],fz,cv:.75+rnd()*.7,pk:{},ev:{id:"p"+rr,ty:"new",p:holder},used:[...(G.used||[]),pid].slice(-80),left:fz})}
 function novaHost(){const now=performance.now(),el=Date.now()-hostT,list=players();
@@ -3919,7 +3922,7 @@ const THEMES={
  Actions:{tag:"Seven moving parts",go:"START THE ENGINE",run:"RUN",leg:"GEAR",unit:"turns",verb:"spin",next:"NEXT GEAR",acc:"#ffd166",card:"#0e1430",bg:"#060a1a",lines:["Barely turning.","Steady motion.","Picking up speed.","Running hot!","Full throttle.","A machine nobody has built."]}};
 const thOf=c=>THEMES[c]?Object.assign({name:c},THEMES[c]):null;
 const pkNo=c=>{try{return Math.max(1,+localStorage.getItem("liftoff-pk-"+c)||1)}catch(e){return 1}};
-function packIds(c,n){const L=P.map((_,i)=>i).filter(i=>P[i][2]===c).map(i=>[rng("pack|"+c+"|"+P[i][0])(),i]).sort((a,b)=>a[0]-b[0]).map(e=>e[1]);
+function packIds(c,n){const L=P.map((_,i)=>i).filter(i=>P[i][2]===c&&!gone(i)).map(i=>[rng("pack|"+c+"|"+P[i][0])(),i]).sort((a,b)=>a[0]-b[0]).map(e=>e[1]);
   const out=[];for(let k=0;k<N&&L.length;k++)out.push(L[((n-1)*N+k)%L.length]);return out}
 function packPts(){return answers.reduce((s,a)=>{const i=TIERS.indexOf(TC[a.tier]);return s+(i>=0?[10,30,60,100,160,250][i]:0)},0)}
 function themeVars(el){const t=TH;if(!t){el.removeAttribute("style");return}
