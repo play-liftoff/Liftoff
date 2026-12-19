@@ -357,19 +357,24 @@ html.mpon,html.mpon body{overflow:hidden!important;height:100%;overscroll-behavi
   <div class="mtop"><div class="hbox"><small>ROOM</small><b id="mroom">—</b></div><div class="hbox"><small>ROUND</small><b id="mround">—</b></div></div>
   <button class="gbtn mx" id="mleave" aria-label="Leave multiplayer">✕</button>
   <button class="gbtn" id="mmus" type="button" aria-pressed="true">♪ MUSIC ON</button>
-  <div id="mcard" hidden><small id="mcat"></small><h2 id="mprompt"></h2></div>
+  <div id="mcard" hidden><small id="mcat"></small><h2 id="mprompt"></h2><div id="nsaid"></div></div>
+  <div id="nflash" hidden></div>
   <div id="mready" class="mready" hidden></div>
   <div id="mbar" hidden>
     <div id="mmsg"></div>
-    <form id="mf"><input id="mans" autocomplete="off" maxlength="40" placeholder="type one answer…" aria-label="Your answer"><button id="mgo">FIRE</button></form>
+    <form id="mf"><input id="mans" autocomplete="off" maxlength="40" placeholder="type one answer…" aria-label="Your answer"><button id="mgo">FIRE</button></form><button type="button" class="mb" id="npoke" hidden>👻 POKE THE NOVA</button>
     <div id="mt"></div>
   </div>
+  <button type="button" id="chatbtn" aria-label="Room chat">💬</button>
+  <div id="chatp" hidden><div id="chatlog" aria-live="polite"></div>
+    <div id="chatq"><button type="button">😂</button><button type="button">😱</button><button type="button">🔥</button><button type="button">💀</button><button type="button">👏</button><button type="button">GG</button></div>
+    <form id="chatf"><input id="chatin" maxlength="80" autocomplete="off" placeholder="say something…" aria-label="Chat message"><button>SEND</button></form></div>
   <div id="mcrt" aria-hidden="true"><div class="noise"></div><div class="vig"></div></div>
   <div class="mhome" id="mstart">
     <div class="mhead">
       <h2 class="mtitle">ROCKET ROYALE</h2>
       <div class="msub2">LIFTOFF · SPACE BATTLE</div>
-      <p class="mdesc">Liftoff's multiplayer word battle. Everyone gets the same prompt. Rarer answers fire missiles at rockets with more common ones. Last rocket flying wins.</p>
+      <p class="mdesc">Rockets circle an unstable star. Name an answer to pass it on before it blows. Nobody knows when it will. Last pilot standing wins.</p>
     </div>
     <div class="mzz" aria-hidden="true">z z z</div>
     <div class="mcol mleft">
@@ -400,11 +405,11 @@ html.mpon,html.mpon body{overflow:hidden!important;height:100%;overscroll-behavi
       <section class="mbox" id="mhow">
         <h3>RULES OF ENGAGEMENT <span></span></h3>
         <ul class="mrules">
-          <li><b>1</b>Same prompt for every pilot.</li>
-          <li><b>2</b>Rarer answers fire at more common ones.</li>
-          <li><b>3</b>Close in rarity? You dodge.</li>
-          <li><b>4</b>Three shields each.</li>
-          <li><b>5</b>Round 12+: sudden death, no dodging.</li>
+          <li><b>1</b>Holding the Nova? Name an answer to pass it.</li>
+          <li><b>2</b>No repeats. The fuse is hidden: watch it swell.</li>
+          <li><b>3</b>Rare answers overcharge it for the next pilot.</li>
+          <li><b>4</b>Singularity answers reverse the direction.</li>
+          <li><b>5</b>Out of lives? Haunt it as a ghost and poke it.</li>
         </ul>
       </section>
     </div>
@@ -426,7 +431,7 @@ html.mpon,html.mpon body{overflow:hidden!important;height:100%;overscroll-behavi
   </div>
   <div class="mbox mmodal" id="msetp" hidden><h3>ROOM SETTINGS <span></span></h3><div id="msetrows"></div><p class="mtiny" id="msetnote"></p><button class="msm" id="msetx" type="button">DONE</button></div>
   <div class="mbox mmodal" id="mhowp" hidden><h3>HOW TO PLAY <span></span></h3>
-    <ul class="mrules"><li><b>1</b>Everyone gets the same prompt.</li><li><b>2</b>Rarer answers fire missiles at rockets with more common ones.</li><li><b>3</b>Close in rarity to the shooter? You dodge.</li><li><b>4</b>Each hit costs a shield. No shields left, you're out.</li><li><b>5</b>After the sudden death round, nobody can dodge.</li><li><b>6</b>Last rocket flying wins.</li></ul>
+    <p class="mtiny" style="margin:0">NOVA (default)</p><ul class="mrules"><li><b>1</b>The rockets circle an unstable star, the Nova. One pilot holds it.</li><li><b>2</b>Type any answer to the prompt to pass it to the next pilot. No repeats.</li><li><b>3</b>The fuse is random and hidden. The star swells, turns white-hot, cracks and pulses faster as it gets close.</li><li><b>4</b>Rare answers overcharge it, so the next pilot has less time. A Singularity answer also reverses the direction.</li><li><b>5</b>If it blows while you hold it, you lose a life. Out of lives? You orbit as a ghost and get one poke per prompt to heat it up.</li><li><b>6</b>Last pilot standing wins.</li></ul><p class="mtiny" style="margin:0">CLASSIC (Room settings): same prompt for all, rarer answers fire missiles at more common ones.</p>
     <button class="msm" id="mhowx" type="button">GOT IT</button></div>
   <div class="mpanel" id="mover" hidden>
     <h2 id="mwin"></h2>
@@ -435,6 +440,22 @@ html.mpon,html.mpon body{overflow:hidden!important;height:100%;overscroll-behavi
   </div>
 </section>
 
+<style>
+#nsaid{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;margin-top:8px;font:12px/1.4 Inter,sans-serif;max-height:58px;overflow:hidden}
+#nsaid:empty{display:none}#nsaid i{font-style:normal;white-space:nowrap}#nsaid i::after{content:"✕";opacity:.35;margin-left:3px;font-size:10px}#nsaid em{color:#6f7799;font-style:normal}
+#nflash{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;font:400 clamp(16px,3vw,28px) "Press Start 2P",monospace;color:#ffd166;text-shadow:-3px 0 rgba(255,90,54,.85),3px 0 rgba(79,176,255,.85);pointer-events:none;white-space:nowrap}
+#npoke{margin:0 auto;display:block;background:#6b3fd1;box-shadow:0 4px 0 #3c2380}#npoke[hidden]{display:none}
+#chatbtn{position:absolute;left:12px;bottom:128px;z-index:6;width:46px;height:46px;font-size:20px;background:rgba(5,8,26,.9);border:2px solid #2c3f8a;color:#fff;display:none;padding:0}
+#mp.inroom #chatbtn{display:block}#chatbtn[data-n]::after{content:attr(data-n);position:absolute;top:-8px;right:-8px;background:#ff5a36;color:#fff;font:11px Silkscreen,monospace;padding:2px 5px}
+#chatp{position:absolute;left:12px;bottom:182px;z-index:6;width:min(320px,calc(100% - 24px));background:rgba(5,8,26,.95);border:2px solid #2c3f8a;box-shadow:0 0 0 3px #02030a;display:grid;grid-template-rows:auto auto auto}
+#chatp[hidden]{display:none}
+#chatlog{height:170px;overflow:auto;padding:8px 10px;font:13px/1.45 Inter,sans-serif;color:#e6ecff;overflow-wrap:anywhere}#chatlog em{color:#8a93b8;font-style:normal;font-size:12px}#chatlog b{font-weight:600}
+#chatq{display:flex;gap:4px;padding:4px 8px;border-top:1px solid #1c2a5e}#chatq button{flex:1;background:none;border:1px solid #1c2a5e;color:#fff;font:14px Silkscreen,monospace;min-height:32px;padding:0}
+#chatf{display:flex;border-top:1px solid #1c2a5e}#chatf input{flex:1;min-width:0;background:#02030a;border:0;color:#fff;font:16px Inter,sans-serif;padding:8px 10px}#chatf button{background:#2c3f8a;color:#fff;border:0;font:12px Silkscreen,monospace;padding:0 12px}
+.chpop{position:absolute;z-index:5;transform:translate(-50%,-100%);background:#fff;color:#02030a;font:13px/1.3 Inter,sans-serif;padding:4px 8px;max-width:180px;pointer-events:none;animation:chp 2.6s forwards;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+@keyframes chp{0%{opacity:0;margin-top:6px}8%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-10px}}
+@media(min-width:900px){#chatbtn{bottom:24px}#chatp{bottom:78px}}
+</style>
 <style>
 #tp{position:fixed;inset:0;z-index:58;overflow:auto;background:var(--tbg,#02030a);color:var(--tink,#f4f0e6);font-family:Silkscreen,monospace}
 #tp[hidden]{display:none}#tp [hidden]{display:none!important}
@@ -3215,7 +3236,7 @@ const SKINS=[
  {id:"galaxy",nm:"GALAXY",d:100,b:"#2a1f5e",w:"#ff8ac9"},
  {id:"phoenix",nm:"PHOENIX",d:150,b:"#ff8a3d",w:"#fff1b8"}];
 const skinById=id=>SKINS.find(k=>k.id===id)||SKINS[0];
-const SDEF={hp:3,seats:8,t:25,sd:12};
+const SDEF={hp:3,seats:8,t:25,sd:12,mode:"nova",lives:2};
 const loginDays=(()=>{let d=[];try{d=JSON.parse(localStorage.getItem("liftoff-days")||"[]")}catch(e){}const t=(()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")})();if(!d.includes(t)){d.push(t);try{localStorage.setItem("liftoff-days",JSON.stringify(d.slice(-400)))}catch(e){}}return d.length})();
 let mySkin=(()=>{try{const v=localStorage.getItem("liftoff-skin");const k=SKINS.find(x=>x.id===v);return k&&k.d<=loginDays?v:"classic"}catch(e){return"classic"}})();
 const skinsM={};const skinOf=p=>skinsM[p]||"classic";
@@ -3375,6 +3396,7 @@ function mDraw(now){
   eggs(now,t);
   if(XMAS){giftStep(mGifts,mR,1/60,mH);snowStep(mSnow,mRA,mW,mH,1/60,.75,now)}
   if(!$("mstart").hidden||!$("mlobby").hidden)mHome(now,!$("mstart").hidden);
+  if(isNova()&&G.ph!=="lobby"){novaDraw(now);if(!mp.hidden)mraf=requestAnimationFrame(mDraw);return}
   // launch pads: rockets lift off, then the rocks drift down and away
   if(G&&G.ph==="intro"&&t<.8&&Array.isArray(G.ord))G.ord.forEach((p,i)=>{const [px,py]=seatOf(p,i),q=Math.max(0,(t-.2)/.6),dy=q*q*mH*.9;
     padDraw(px,py+dy,1-q);if(t>.14&&t<.4){mx.globalAlpha=Math.max(0,.8-(t-.14)*3);for(let j=0;j<5;j++)mR(Math.random()<.5?"#cfd8ff":"#ffd166",px-12+Math.random()*24,py+dy-2-Math.random()*4,2,2);mx.globalAlpha=1}});
@@ -3398,7 +3420,7 @@ function mDraw(now){
   const dt=1/60;for(const q of booms){q.l-=dt*1.4;q.x+=q.vx*dt;q.y+=q.vy*dt}booms=booms.filter(q=>q.l>0);
   for(const q of booms){mx.globalAlpha=q.l;mR(q.l>.6?"#ffd166":"#ff5a36",q.x-1,q.y-1,3,3)}mx.globalAlpha=1;
   if(ZT)mx.restore();
-  labels(now,P2);
+  lastP2=P2;labels(now,P2);
   if(!mp.hidden)mraf=requestAnimationFrame(mDraw)}
 function labels(now,P2){const box=$("mlab");if(!G||!Array.isArray(G.ord)||G.ph==="lobby"){box.innerHTML="";return}
   const rv=G.ph==="reveal"||G.ph==="over",ans=rv&&G.res&&G.res.ans?G.res.ans:{};
@@ -3424,14 +3446,189 @@ function endRound(){const list=players(),A=G.ord.filter(p=>(G.hp[p]||0)>0),T={},
   const ans={};for(const p of A)ans[p]={a:raw[p],t:T[p]};
   const alive=G.ord.filter(p=>hp[p]>0).length,over=alive<=1;
   setG({ph:"reveal",res:{ans,shots:sh},hp,over,left:2600+sh.length*1300+1800})}
-function hostCheck(){if(!isHost||!G)return;const el=Date.now()-hostT;
+function hostCheck(){if(!isHost||!G)return;if(isNova()){novaHost();return}const el=Date.now()-hostT;
   if(G.ph==="intro"&&el>=INTRO_MS)newRound();
   else if(G.ph==="round"){const list=players(),A=G.ord.filter(p=>(G.hp[p]||0)>0);
     const done=A.every(p=>{const q=list.find(x=>x.peer===p);return !q||(q.presence.a&&q.presence.a.r===G.r)});
     if(done&&el>HS_MS||el>=HS_MS+ansMs()+1500)endRound()}
   else if(G.ph==="reveal"&&el>=G.left){if(G.over)setG({ph:"over"});else newRound()}}
 // ---- everyone ----
+// ==== NOVA: hot-potato mode. Rockets ring an unstable star; answer to pass it on before it blows. ====
+// The fuse is random and hidden. The star swells, heats from orange to white to blue, pulses faster and cracks as it nears the end.
+// Rare answers overcharge it for the next pilot; a Singularity answer also reverses the direction.
+// Knocked-out pilots orbit as ghost satellites and get one poke per prompt to heat it up.
+const NOVA_INTRO=3600,NOVA_BOOM=3000;
+const isNova=()=>!!(G&&G.set&&G.set.mode==="nova");
+let nT0=0,nEv=null,nEvSeen="",nPass=null,nFlash=0,nFlashTxt="",nTick=0,nBoom=null,nParts=[],nPos={},nShake=0,nTyT=0,nLastTy="",nPokeT=0,nSaidFx={};
+const alive=p=>(G.hp[p]||0)>0;
+function nNext(from,dir){const o=G.ord,i0=o.indexOf(from);for(let k=1;k<=o.length;k++){const p=o[((i0+dir*k)%o.length+o.length)%o.length];if(alive(p))return p}return from}
+function nElapsed(){return performance.now()-nT0}
+function nSet(patch){patch.el0=nElapsed();setG(patch)}
+function nPrompt(holder){const rr=(G.pr||0)+1,used=new Set(G.used||[]),rnd=rng(code+G.seed+"n"+rr);
+  const pool=P.map((_,i)=>i).filter(i=>!P[i][4]&&!used.has(i)&&Object.keys(P[i][1]).length+Object.keys(bankOf(i)).length>=12);const pid=pool[Math.floor(rnd()*pool.length)];
+  const fz=14000+Math.floor(rnd()*18000);nT0=performance.now();
+  nSet({ph:"round",pr:rr,r:rr,pid,holder,dir:G.dir||1,k:(G.k||0)+1,said:[],fz,cv:.75+rnd()*.7,pk:{},ev:{id:"p"+rr,ty:"new",p:holder},used:[...(G.used||[]),pid].slice(-80),left:fz})}
+function novaHost(){const now=performance.now(),el=Date.now()-hostT,list=players();
+  if(G.ph==="intro"){if(el>=NOVA_INTRO){const A=G.ord.filter(alive);nPrompt(A[Math.floor(Math.random()*A.length)])}return}
+  if(G.ph==="boom"){if(el>=NOVA_BOOM){const A=G.ord.filter(alive);if(A.length<=1){setG({ph:"over",holder:null});return}nPrompt(alive(G.holder)?G.holder:nNext(G.holder,G.dir||1))}return}
+  if(G.ph!=="round")return;
+  if(!nT0)nT0=now-(G.el0||0);
+  const e=nElapsed();
+  if(e>=G.fz){const hp=Object.assign({},G.hp);hp[G.holder]=Math.max(0,(hp[G.holder]||0)-1);setG({ph:"boom",hp,victim:G.holder,ev:{id:"b"+G.pr,ty:"boom",p:G.holder},left:NOVA_BOOM});return}
+  // holder left the room: pass it on
+  if(!list.some(q=>q.peer===G.holder)){const nx=nNext(G.holder,G.dir);if(nx!==G.holder){nSet({holder:nx,k:G.k+1,ev:{id:"l"+G.k,ty:"pass",p:nx,f:G.holder}});return}}
+  const q=list.find(x=>x.peer===G.holder),a=q&&q.presence.a;
+  if(a&&a.k===G.k&&typeof a.n==="string"&&a.n&&!G.said.some(s=>s.n===a.n)){
+    const t=Math.max(0,Math.min(5,a.t|0)),oc=t>=4?.3:t===3?.15:0,dir=t>=5?-G.dir:G.dir;
+    if(oc){const rem=G.fz-e,add=Math.min(rem*oc,Math.max(0,rem-1200));nT0-=add}
+    const nx=nNext(G.holder,dir),said=[...G.said,{p:G.holder,a:String(a.raw||a.n).slice(0,40),n:a.n,t}].slice(-60);
+    nSet({holder:nx,dir,k:G.k+1,said,ev:{id:"a"+G.k,ty:t>=5?"rev":oc?"oc":"pass",p:nx,f:G.holder,a:String(a.raw||a.n).slice(0,40),t}});return}
+  // ghost pokes
+  for(const p of G.ord){if(alive(p)||G.pk[p])continue;const g=list.find(x=>x.peer===p);if(g&&g.presence.poke===G.pr){const rem=G.fz-e;nT0-=Math.min(2200,Math.max(0,rem-900));nSet({pk:Object.assign({},G.pk,{[p]:1}),ev:{id:"k"+p+G.pr,ty:"poke",p}});return}}}
+// ---- client side ----
+function meP(){const m=players().find(q=>q.sameTab);return m&&m.peer}
+function novaOnG(){const ph=G.ph;$("mstart").hidden=true;$("mlobby").hidden=true;$("msetp").hidden=true;$("mhowp").hidden=true;$("mover").hidden=ph!=="over";$("mready").hidden=true;
+  for(const p of G.ord||[])if(!names[p]){const q=players().find(x=>x.peer===p);if(q)names[p]=q.presence.nm}
+  $("mround").textContent=G.pr?String(G.pr):"—";$("mcard").hidden=!(ph==="round"||ph==="boom");clearInterval(tickI);clearInterval(hsI);
+  if(ph==="intro"){introT0=performance.now();nBoom=null;nParts=[];hpShown={};nSaidFx={};try{sfx.launch(3)}catch(e){}}
+  if(ph==="round"||ph==="boom"){const p=P[G.pid];$("mcat").textContent=`NOVA · ${p[2]} · PROMPT ${G.pr}`;$("mprompt").textContent=p[0];
+    $("nsaid").innerHTML=(G.said||[]).length?(G.said.map(s=>`<i style="color:${TIERS[s.t].col}">${esc(s.a)}</i>`).join("")):"<em>Nothing said yet</em>"}
+  if(ph==="round"){nT0=performance.now()-(G.el0||0)}
+  const ev=G.ev;if(ev&&ev.id!==nEvSeen){nEvSeen=ev.id;novaEvent(ev)}
+  hpShown=Object.assign({},G.hp);novaBar();
+  winP=null;$("mover").classList.remove("gold");
+  if(ph==="over"){const w=G.ord.filter(alive);if(w.length===1){winP=w[0];overT0=performance.now();$("mover").classList.add("gold")}
+    $("mwin").textContent=w.length===1?`VICTORY: ${nmOf(w[0]).toUpperCase()}`:"NOBODY SURVIVED";
+    $("mwins").textContent=w.length===1?`Last pilot standing after ${G.pr} prompt${G.pr>1?"s":""}.${w[0]===meP()?" That's you!":""}`:"The Nova took everyone.";
+    $("magain").hidden=!isHost;if(winP)victorySong();else try{sfx.finish()}catch(e){}}}
+function novaEvent(ev){const now=performance.now();
+  if(ev.ty==="pass"||ev.ty==="oc"||ev.ty==="rev"){nPass={f:ev.f,to:ev.p,t0:now};try{tone(520+Math.min(5,ev.t|0)*90,0,.09,"square",.05,880)}catch(e){}
+    if(ev.f&&ev.a)nSaidFx[ev.f]={a:ev.a,t:ev.t|0,t0:now};
+    if(ev.ty==="oc"){nFlash=now;nFlashTxt="OVERCHARGE!";try{tone(180,0,.35,"sawtooth",.07,900)}catch(e){}}
+    if(ev.ty==="rev"){nFlash=now;nFlashTxt="SINGULARITY · REVERSED!";try{[784,988,1319].forEach((f,i)=>tone(f,i*.06,.2,"triangle",.07))}catch(e){}}
+    if(ev.p===meP()){try{tone(988,.05,.12,"square",.06)}catch(e){}}}
+  if(ev.ty==="poke"){nPokeT=now;nFlash=now;nFlashTxt=`${nmOf(ev.p).toUpperCase()} POKED THE NOVA`;try{tone(300,0,.2,"square",.06,1200)}catch(e){}}
+  if(ev.ty==="boom"){nBoom={p:ev.p,t0:now};nShake=now;for(let i=0;i<90;i++){const a=Math.random()*6.3,s=30+Math.random()*120;nParts.push({x:0,y:0,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1+Math.random()*.6,c:["#fff","#ffd166","#ff5a36","#8fd3ff"][i%4]})}
+    try{rumble(1,1)}catch(e){}try{tone(70,0,1.2,"sawtooth",.18,30);tone(140,0,.8,"square",.08,40)}catch(e){}
+    chatSys(`💥 The Nova blew up on ${nmOf(ev.p)}!`)}
+  if(ev.ty==="new"){try{tone(440,0,.12,"triangle",.06);tone(660,.1,.16,"triangle",.06)}catch(e){}}}
+function novaBar(){const me=meP(),ph=G.ph,mine=ph==="round"&&G.holder===me&&alive(me),ghost=me&&G.ord.includes(me)&&!alive(me);
+  $("mbar").hidden=!(ph==="round"||ph==="boom");$("mt").textContent="";$("mt").hidden=true;
+  const f=$("mans"),go=$("mgo");if(!mine&&f.dataset.k!==String(G.k)){f.value=""}f.dataset.k=String(G.k);f.disabled=!mine;go.disabled=!mine;go.textContent="PASS";f.placeholder=mine?"type an answer to pass the Nova…":"wait for your turn…";
+  const pk=$("npoke");pk.hidden=!(ghost&&ph==="round");pk.disabled=!!(G.pk&&G.pk[me]);pk.textContent=G.pk&&G.pk[me]?"POKE USED":"👻 POKE THE NOVA";
+  $("mf").hidden=ghost;
+  if(ph==="boom")$("mmsg").innerHTML=`💥 <b>${esc(nmOf(G.victim))}</b> got blasted.${alive(G.victim)?"":" They're out!"}`;
+  else if(ph==="round"){if(mine){$("mmsg").innerHTML=`<b style="color:#ffd166">YOUR TURN!</b> Name one before it blows. Rare answers overcharge it for the next pilot.`;if(document.activeElement!==$("chatin")){f.value="";f.focus()}}
+    else if(ghost)$("mmsg").textContent="You're a ghost satellite now. Poke the Nova once per prompt to heat it up.";
+    else $("mmsg").innerHTML=`<b style="color:${colOf(G.holder)}">${esc(nmOf(G.holder))}</b> is holding the Nova…`}}
+let nJudging=false;
+async function novaSubmit(){if(!isNova()||G.ph!=="round"||nJudging)return;const me=meP();if(G.holder!==me)return;const v=$("mans").value.trim();if(!v)return;const k=G.k,pid=G.pid;nJudging=true;
+  let j=await judge(pid,v);nJudging=false;if(!G||G.k!==k||G.ph!=="round")return;
+  if(!j.ok&&j.fix){const s0=j.n in P[pid][1]?P[pid][1][j.n]:bankOf(pid)[j.n];j={ok:true,n:j.n,raw:j.fix,t:TIERS.indexOf(tierOf(s0<.001?0:Math.max(.004,s0)))}}
+  if(!j.ok){$("mmsg").textContent=j.msg+" Quick, try another!";$("mans").select();try{tone(200,0,.15,"square",.05,140)}catch(e){}return}
+  if(G.said.some(s=>s.n===j.n)){$("mmsg").innerHTML=`<b>${esc(j.raw)}</b> was already said! Try another.`;$("mans").select();try{tone(200,0,.15,"square",.05,140)}catch(e){}return}
+  MR.presence({a:{k,n:j.n,raw:j.raw,t:j.t},ty:""}).catch(()=>{});$("mans").disabled=true;$("mgo").disabled=true}
+function novaType(){if(!isNova()||!G||G.ph!=="round"||G.holder!==meP())return;const v=$("mans").value.slice(0,40);if(v===nLastTy)return;nLastTy=v;
+  clearTimeout(nTyT);nTyT=setTimeout(()=>{if(MR)MR.presence({ty:nLastTy}).catch(()=>{})},180)}
+// ---- drawing ----
+function novaLayout(now){const L=band(now),top=L.t+4,bot=L.b-24/mS*3,cy=(top+bot)/2,cx=mW/2,Ry=Math.max(24,Math.min((bot-top)/2-10,140)),Rx=Math.max(Ry,Math.min(mW/2-70/mS,Ry*2.1,190));return{cx,cy,Rx,Ry,R:Ry}}
+function novaHeat(){if(!G)return 0;if(G.ph==="boom"||G.ph==="over")return 1;if(G.ph!=="round")return 0;const f=Math.max(0,Math.min(1,nElapsed()/G.fz));return Math.pow(f,G.cv||1)}
+function starDraw(cx,cy,r,f,now){
+  const hot=f<.45?mixc([255,120,40],[255,214,90],f/.45):f<.75?mixc([255,214,90],[255,250,235],(f-.45)/.3):mixc([255,250,235],[150,210,255],(f-.75)/.25);
+  const pulse=1+.08*Math.sin(now/1000*Math.PI*2*(1.2+f*f*7))*(.4+f),rr=r*pulse;
+  // corona
+  for(let k=4;k>=1;k--){mx.globalAlpha=.06*k*(.5+f);mx.fillStyle=rgb(hot);mx.beginPath();mx.arc(cx,cy,rr*(1+k*.17),0,6.3);mx.fill()}mx.globalAlpha=1;
+  // body, drawn as pixel rows
+  const R0=Math.round(rr);for(let y=-R0;y<=R0;y++){const w=Math.round(Math.sqrt(R0*R0-y*y));const shade=1-.25*((y+R0)/(2*R0));mR(rgb(mixc([60,20,10],hot,Math.min(1,.55+shade*.5))),cx-w,cy+y,w*2+1,1)}
+  mR(rgb(mixc(hot,[255,255,255],.6)),cx-R0*.45,cy-R0*.5,Math.max(1,R0*.35),Math.max(1,R0*.22));
+  // cracks
+  if(f>.5){const n=Math.floor((f-.5)*14),rnd=rng("crk"+(G?G.pr:0));for(let i=0;i<n;i++){let a=rnd()*6.3,x=cx,y=cy,l=rr*(.5+rnd()*.5);const fl=Math.sin(now/90+i)>.2;
+      for(let s=0;s<l;s++){x+=Math.cos(a);y+=Math.sin(a);a+=(rnd()-.5)*.6;mR(fl?"#ffffff":"#3a1206",x,y,1,1)}}}
+  // flares
+  if(Math.random()<.15+f*.8){const a=Math.random()*6.3;nParts.push({x:Math.cos(a)*rr,y:Math.sin(a)*rr,vx:Math.cos(a)*(10+f*40),vy:Math.sin(a)*(10+f*40),l:.5+Math.random()*.4,c:rgb(hot),fl:1})}}
+let cyOff=0;
+function novaDraw(now){const {cx,cy,Rx,Ry,R}=novaLayout(now);cyOff=cy-mH/2;const n=(G.ord||[]).length,f=novaHeat();
+  let sx=0,sy=0;if(G.ph==="round"&&f>.8){const s=(f-.8)*6;sx=(Math.random()-.5)*s;sy=(Math.random()-.5)*s}
+  if(nBoom&&now-nBoom.t0<600){const s=(1-(now-nBoom.t0)/600)*8;sx+=(Math.random()-.5)*s;sy+=(Math.random()-.5)*s}
+  mx.save();mx.translate(Math.round(sx),Math.round(sy));
+  // orbit ring
+  mx.globalAlpha=.25;for(let k=0;k<120;k++){const a=k/120*6.283+now/9000;if(k%2)mR("#4fb0ff",cx+Math.cos(a)*Rx,cy+Math.sin(a)*Ry,1,1)}mx.globalAlpha=1;
+  const intro=G.ph==="intro"?Math.min(1,(now-introT0)/NOVA_INTRO):1;
+  // positions: living pilots on the ring, ghosts drift on an outer orbit
+  const P2={};G.ord.forEach((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;let x=cx+Math.cos(a)*Rx,y=cy+Math.sin(a)*Ry;
+    if(!alive(p)&&G.ph!=="intro"){const b=a+now/7000;x=cx+Math.cos(b)*(Rx+20);y=cy+Math.sin(b)*(Ry+14)}
+    if(intro<1){const [px,py]=seatOf(p,i),q=ease(Math.max(0,(intro-.15)/.85));x=lerp(px,x,q);y=lerp(py-13,y,q)}
+    P2[p]=[x,y-6]});
+  nPos=P2;
+  // the star
+  const ign=G.ph==="intro"?Math.max(0,(intro-.45)/.55):1,r0=Math.max(4,Ry*.14),r=(r0+(Ry*.4-r0)*f)*ign;
+  if(G.ph==="round"&&G.holder&&P2[G.holder]){const [hx,hy]=P2[G.holder],hot=f>.75?"#bfe6ff":f>.45?"#fff3c4":"#ffb070";
+    // tether: a jittery dotted beam toward whoever holds it
+    const d=Math.hypot(hx-cx,hy+8-cy),steps=Math.floor(d/2);for(let s=0;s<steps;s++){if((s+Math.floor(now/60))%3===0)continue;const k=s/steps,j=Math.sin(now/40+s)*f*1.5;mx.globalAlpha=.35+.4*f;mR(hot,lerp(cx,hx,k)+j,lerp(cy,hy+8,k)-j,1,1)}mx.globalAlpha=1}
+  if(nPass&&now-nPass.t0<380&&P2[nPass.f]&&P2[nPass.to]){const k=(now-nPass.t0)/380,a=P2[nPass.f],b=P2[nPass.to];for(let j=0;j<6;j++){const kk=Math.max(0,k-j*.05);mx.globalAlpha=1-j/6;mR(j?"#ffd166":"#fff",lerp(a[0],b[0],kk)-1,lerp(a[1],b[1],kk)+6-1,3,3)}mx.globalAlpha=1}
+  if(G.ph==="round"&&now-nPokeT<500){mx.globalAlpha=1-(now-nPokeT)/500;mx.strokeStyle="#c58cff";mx.beginPath();mx.arc(cx,cy,r*1.6+(now-nPokeT)/20,0,6.3);mx.stroke();mx.globalAlpha=1}
+  if(ign>0&&G.ph!=="boom"&&G.ph!=="over")starDraw(cx,cy,r,f,now);
+  if(G.ph==="boom"&&nBoom){const k=(now-nBoom.t0)/1000;if(k<1.6){for(let i=0;i<3;i++){const rr=k*Rx*(1+i*.45);mx.globalAlpha=Math.max(0,.9-k*.6-i*.2);mx.strokeStyle=i?"#8fd3ff":"#fff";mx.lineWidth=2;mx.beginPath();mx.arc(cx,cy,rr,0,6.3);mx.stroke()}mx.lineWidth=1;mx.globalAlpha=1}
+    if(k<.25){mx.globalAlpha=(.25-k)*3;mR("#ffffff",0,0,mW,mH);mx.globalAlpha=1}
+    const rr=Math.max(0,r0*(1-k*1.5));if(rr>0)starDraw(cx,cy,rr,.3,now)}
+  // particles
+  const dt=1/60;for(const q of nParts){q.l-=dt*(q.fl?1.6:.7);q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.985;q.vy*=.985}nParts=nParts.filter(q=>q.l>0).slice(-260);
+  for(const q of nParts){mx.globalAlpha=Math.min(1,q.l);mR(q.c,mW/2+q.x-(q.fl?0:1),cy+q.y-(q.fl?0:1),q.fl?1:2,q.fl?1:2)}mx.globalAlpha=1;
+  // rockets
+  const hitP=nBoom&&G.ph==="boom"&&now-nBoom.t0<1400?nBoom.p:null;
+  for(const p of G.ord){const v=P2[p];if(!v)continue;const dead=!alive(p),hold=G.ph==="round"&&G.holder===p;let x=v[0],y=v[1];
+    if(p===hitP){x+=(Math.random()-.5)*4;y+=(Math.random()-.5)*3}
+    if(dead&&G.ph!=="intro"){mx.globalAlpha=.4;rocket(x,y,colOf(p),false,0,false,skinOf(p));mx.globalAlpha=1;continue}
+    if(hold){mx.globalAlpha=.35+.25*Math.sin(now/120);mx.fillStyle="#ffd166";mx.beginPath();mx.ellipse(x,y+16,11,3,0,0,6.3);mx.fill();mx.globalAlpha=1}
+    rocket(x,y,colOf(p),false,intro<1?3:hold?2:1,ZT&&p===winP,skinOf(p))}
+  if(G.ph==="over"&&winP&&P2[winP]){for(let k=0;k<4;k++){const a=Math.random()*6.3,d=8+Math.random()*20;mx.globalAlpha=Math.random();mR("#ffd166",P2[winP][0]+Math.cos(a)*d,P2[winP][1]+8+Math.sin(a)*d,1,1)}mx.globalAlpha=1}
+  mx.restore();
+  // heartbeat ticks: faster as it heats
+  if(G.ph==="round"){const iv=lerp(950,110,Math.pow(f,1.2));if(now-nTick>iv){nTick=now;try{tone(300+f*500,0,.05,"square",.02+f*.03)}catch(e){}}}
+  novaLabels(now,P2,f)}
+function novaLabels(now,P2,f){const box=$("mlab");if(box.childElementCount!==G.ord.length)box.innerHTML=G.ord.map(()=>'<div class="ml"><b></b><i></i><span class="bub"></span></div>').join("");
+  const me=meP(),hq=players();
+  G.ord.forEach((p,i)=>{const el=box.children[i],xy=P2[p];if(!xy)return;const dead=!alive(p);
+    el.style.display="";el.classList.remove("win");el.classList.toggle("win",G.ph==="over"&&p===winP);el.style.left=Math.max(70,Math.min(innerWidth-70,xy[0]*mS))+"px";el.style.top=((xy[1]+20)*mS)+"px";
+    el.classList.toggle("out",dead);el.style.color=colOf(p);el.children[0].textContent=(dead?"👻 ":"")+nmOf(p)+(p===me?" (you)":"");
+    const h=G.hp[p]||0;el.children[1].textContent=G.ph==="over"&&p===winP?"★ VICTORY ★":dead?"GHOST":"♥".repeat(h)+"♡".repeat(Math.max(0,(G.set.lives||2)-h));
+    const bub=el.children[2],q=hq.find(x=>x.peer===p),fx=nSaidFx[p];
+    if(G.ph==="round"&&G.holder===p){const ty=q&&typeof q.presence.ty==="string"?q.presence.ty:"";bub.style.display="";bub.style.color="#fff";bub.textContent=(ty||"…")+(Math.floor(now/400)%2?"▌":" ")}
+    else if(fx&&now-fx.t0<2600){bub.style.display="";bub.style.color=TIERS[fx.t].col;bub.textContent=`${fx.a} · ${TIERS[fx.t].name}`}
+    else bub.style.display="none"});
+  const fl=$("nflash");if(nFlash&&now-nFlash<1400){fl.hidden=false;fl.textContent=nFlashTxt;fl.style.opacity=String(1-Math.max(0,(now-nFlash-900)/500))}else fl.hidden=true}
+// ---- bots for NOVA ----
+const nPools={};
+function novaBot(g,bots,fire){if(!g||!g.set||g.set.mode!=="nova")return;
+  const key=g.ph+"|"+g.k+"|"+g.pr;if(novaBot.k===key)return;novaBot.k=key;
+  if(g.ph==="round"){const b=bots.find(x=>x.peer===g.holder);
+    if(b){const k=g.k,said=new Set(g.said.map(s=>s.n));(nPools[g.pid]?Promise.resolve(nPools[g.pid]):botPool(g.pid).then(p=>nPools[g.pid]=p)).then(pool=>{
+      const avail=pool.filter(e=>!said.has(e.n));const stuck=!avail.length||Math.random()<.07;
+      const d=stuck?7000+Math.random()*6000:900+Math.random()*(2200+(1-b.skill)*2800);
+      const tgt=b.skill*5+(Math.random()-.5)*2.4,w=avail.map(e=>Math.exp(-((e.t-tgt)**2)));let x=Math.random()*w.reduce((p,q)=>p+q,0),e=avail[0];for(let i=0;i<avail.length;i++){x-=w[i];if(x<=0){e=avail[i];break}}
+      // type it out letter by letter, then send
+      if(e&&!stuck){const st=Math.max(300,d-700);for(let i=1;i<=e.raw.length;i++)setTimeout(()=>{if(!G||G.k!==k)return;b.presence=Object.assign({},b.presence,{ty:e.raw.slice(0,i)});fire()},st+i*(600/e.raw.length))}
+      setTimeout(()=>{if(!G||G.k!==k||G.ph!=="round"||stuck||!e)return;b.presence=Object.assign({},b.presence,{a:{k,n:e.n,raw:e.raw,t:e.t},ty:""});b.updatedAt=Date.now();fire()},d)})}
+    for(const b of bots)if(!(g.hp[b.peer]>0)&&!(g.pk&&g.pk[b.peer])&&b.presence.poke!==g.pr&&Math.random()<.35){const pr=g.pr;setTimeout(()=>{if(G&&G.pr===pr&&G.ph==="round"){b.presence=Object.assign({},b.presence,{poke:pr});fire()}},2000+Math.random()*9000)}}
+  if(g.ph==="boom"){const v=bots.find(x=>x.peer===g.victim);if(v&&Math.random()<.7)botSay(v,["nooo","💀","not again","WHY","rip me","😭"],fire,600);
+    const o=bots.filter(x=>x!==v);if(o.length&&Math.random()<.5)botSay(o[Math.floor(Math.random()*o.length)],["😂","lol","gg","close one","🔥","ouch"],fire,1100)}
+  if(g.ph==="round"&&g.ev&&g.ev.ty==="rev"&&Math.random()<.6){const o=bots.filter(x=>x.peer!==g.ev.f);if(o.length)botSay(o[0],["huh??","🤯","who even knows that","reversed lol"],fire,800)}}
+function botSay(b,lines,fire,d){setTimeout(()=>{const c=(b.presence.chat||[]).slice(-5);c.push({i:Date.now()+Math.floor(Math.random()*999),m:lines[Math.floor(Math.random()*lines.length)]});b.presence=Object.assign({},b.presence,{chat:c});fire()},d+Math.random()*900)}
+// ---- room chat ----
+const chatSeen=new Set();let chatOpen=false,chatUnread=0,chatLast=0,myChat=[];
+function chatClean(m){return String(m).replace(/[\u0000-\u001f]/g," ").slice(0,80).split(/(\s+)/).map(w=>w.trim()&&isBad(w)?"★".repeat(Math.min(5,w.length)):w).join("")}
+function chatAdd(html){const log=$("chatlog");const d=document.createElement("div");d.innerHTML=html;log.appendChild(d);while(log.childElementCount>60)log.firstChild.remove();log.scrollTop=log.scrollHeight;
+  if(!chatOpen){chatUnread++;$("chatbtn").dataset.n=chatUnread>9?"9+":String(chatUnread)}}
+function chatSys(t){chatAdd(`<em>${esc(t)}</em>`)}
+function chatSync(){if(!MR)return;for(const q of players()){const c=q.presence.chat;if(!Array.isArray(c))continue;for(const m of c.slice(-6)){if(!m||typeof m.m!=="string")continue;const id=q.peer+"|"+m.i;if(chatSeen.has(id))continue;chatSeen.add(id);
+    const col=G&&G.ord&&G.ord.includes(q.peer)?colOf(q.peer):"#9fd6ff";chatAdd(`<b style="color:${col}">${esc(String(q.presence.nm||"Pilot").slice(0,14))}</b> ${esc(chatClean(m.m))}`);chatPop(q.peer,chatClean(m.m))}}}
+function chatPop(p,m){const xy=nPos[p]||(lastP2&&lastP2[p]);if(!xy||!G||G.ph==="lobby")return;const d=document.createElement("div");d.className="chpop";d.textContent=m;d.style.left=Math.max(70,Math.min(innerWidth-70,xy[0]*mS))+"px";d.style.top=(xy[1]*mS-30)+"px";mp.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function chatSend(m){m=chatClean(m).trim();if(!m||!MR)return;const now=Date.now();if(now-chatLast<700)return;chatLast=now;myChat=[...myChat,{i:now,m}].slice(-6);MR.presence({chat:myChat}).catch(()=>{})}
+function chatReset(){chatSeen.clear();myChat=[];chatUnread=0;$("chatlog").innerHTML="";delete $("chatbtn").dataset.n}
+let lastP2=null;
 function onG(){const key=G.v;if(key===lastKey)return;lastKey=key;lastG=G;
+  if(isNova()&&G.ph!=="lobby"){novaOnG();return}
+  $("mf").hidden=false;$("npoke").hidden=true;$("mgo").textContent="FIRE";$("mt").hidden=false;$("nsaid").innerHTML="";$("nflash").hidden=true;
   for(const p of G.ord||[])if(!names[p]){const q=players().find(x=>x.peer===p);if(q)names[p]=q.presence.nm}
   const ph=G.ph;$("mstart").hidden=true;$("mlobby").hidden=ph!=="lobby";if(ph!=="lobby"){$("msetp").hidden=true;$("mhowp").hidden=true}$("mover").hidden=ph!=="over";$("mcard").hidden=!(ph==="round"||ph==="reveal");
   $("mround").textContent=G.r?String(G.r):"—";
@@ -3473,19 +3670,25 @@ async function submit(final){if(!G||G.ph!=="round"||mine||judging||!amIn())retur
     $("mgo").disabled=false;$("mans").value=j.fix;$("mmsg").innerHTML=`“${esc(j.raw)}” → <b>“${esc(j.fix)}”</b>? Press FIRE to confirm, or edit it.`;$("mans").focus();return}
   if(!j.ok){if(final){lockIn({r:r0,n:"",raw:v.slice(0,40),t:-1});return}$("mgo").disabled=false;$("mmsg").textContent=j.msg+" Try another.";$("mans").select();try{tone(200,0,.2,"square",.05,140)}catch(e){}return}
   lockIn({r:r0,n:j.n,raw:j.raw,t:j.t})}
-$("mf").addEventListener("submit",e=>{e.preventDefault();submit(false)});
+$("mf").addEventListener("submit",e=>{e.preventDefault();if(isNova())novaSubmit();else submit(false)});
+$("mans").addEventListener("input",novaType);
+$("npoke").addEventListener("click",()=>{if(!isNova()||!G||G.ph!=="round"||!MR)return;MR.presence({poke:G.pr}).catch(()=>{});$("npoke").disabled=true;$("npoke").textContent="POKE SENT";try{sfx.click()}catch(e){}});
+$("chatbtn").addEventListener("click",()=>{chatOpen=!chatOpen;$("chatp").hidden=!chatOpen;if(chatOpen){chatUnread=0;delete $("chatbtn").dataset.n;$("chatlog").scrollTop=1e6;if(!matchMedia("(pointer:coarse)").matches)$("chatin").focus()}});
+$("chatf").addEventListener("submit",e=>{e.preventDefault();chatSend($("chatin").value);$("chatin").value=""});
+$("chatq").addEventListener("click",e=>{const b=e.target.closest("button");if(b)chatSend(b.textContent)});
 function renderLobby(){const list=players(),st=ST(),n=list.length,seated=Math.min(n,st.seats);
   $("mplayers").innerHTML="";$("mcount").textContent=`${seated}/${st.seats}`;$("mcodetop").textContent=botMode?"BOTS":code;$("mcodebig").textContent=botMode?"VS BOTS":code;
   $("mhint").textContent=botMode?"Practice room. Add or remove bots in Room settings.":`Friends open ${location.host&&!/claude|usercontent/.test(location.host)?location.host:"this same link"}, press Rocket Royale and type this code. Keep this tab open while they join.`;$("minvite").hidden=botMode;
   const b=$("mbegin");b.hidden=false;b.disabled=!isHost||seated<2;b.textContent=isHost?(seated<2?"WAITING FOR PILOTS…":"▼ LAUNCH THE BATTLE ▼"):"WAITING FOR THE HOST…";
   $("mwait").textContent=`${seated} READY · ${Math.max(0,st.seats-n)} OPEN`+(n>st.seats?` · ${n-st.seats} WATCHING`:"");$("mset").textContent=isHost?"ROOM SETTINGS":"VIEW SETTINGS";
   if(!$("msetp").hidden)drawSet()}
-const SROWS=[["SHIELDS","hp",1,6,1],["SEATS","seats",2,8,1],["ANSWER TIME","t",10,45,5],["SUDDEN DEATH FROM ROUND","sd",3,21,1]];
-function drawSet(){const st=ST(),ed=isHost&&!(G&&G.ph&&G.ph!=="lobby");let h=SROWS.map(([lb,k,lo,hi])=>{const v=st[k],show=k==="t"?v+"s":k==="sd"&&v>20?"OFF":v;return`<div class="srow"><span>${lb}</span><button data-k="${k}" data-d="-1" ${!ed||v<=lo?"disabled":""}>◀</button><b>${show}</b><button data-k="${k}" data-d="1" ${!ed||v>=hi?"disabled":""}>▶</button></div>`}).join("");
+const SROWS_C=[["SHIELDS","hp",1,6,1],["SEATS","seats",2,8,1],["ANSWER TIME","t",10,45,5],["SUDDEN DEATH FROM ROUND","sd",3,21,1]],SROWS_N=[["LIVES","lives",1,5,1],["SEATS","seats",2,8,1]];
+const sRows=()=>ST().mode==="nova"?SROWS_N:SROWS_C;
+function drawSet(){const st=ST(),ed=isHost&&!(G&&G.ph&&G.ph!=="lobby");let h=`<div class="srow"><span>MODE</span><button data-k="mode" data-d="-1" ${!ed?"disabled":""}>◀</button><b>${st.mode==="nova"?"NOVA":"CLASSIC"}</b><button data-k="mode" data-d="1" ${!ed?"disabled":""}>▶</button></div>`+sRows().map(([lb,k,lo,hi])=>{const v=st[k],show=k==="t"?v+"s":k==="sd"&&v>20?"OFF":v;return`<div class="srow"><span>${lb}</span><button data-k="${k}" data-d="-1" ${!ed||v<=lo?"disabled":""}>◀</button><b>${show}</b><button data-k="${k}" data-d="1" ${!ed||v>=hi?"disabled":""}>▶</button></div>`}).join("");
   if(botMode&&MR&&MR.botCount){const bc=MR.botCount();h+=`<div class="srow"><span>BOTS</span><button data-k="bots" data-d="-1" ${bc<=1?"disabled":""}>◀</button><b>${bc}</b><button data-k="bots" data-d="1" ${bc>=7?"disabled":""}>▶</button></div>`}
   $("msetrows").innerHTML=h;$("msetnote").textContent=ed?"You're the host. Changes apply when you launch.":isHost?"Settings are locked during a battle.":"Only the host can change these."}
 $("msetrows").addEventListener("click",e=>{const bt=e.target.closest("button[data-k]");if(!bt||bt.disabled)return;const k=bt.dataset.k,d=+bt.dataset.d;
-  if(k==="bots"){if(MR&&MR.setBots)MR.setBots(MR.botCount()+d)}else{const row=SROWS.find(x=>x[1]===k);mySet[k]=Math.max(row[2],Math.min(row[3],mySet[k]+d*row[4]));try{localStorage.setItem("liftoff-royale-set",JSON.stringify(mySet))}catch(e){}if(MR)MR.presence({set:mySet}).catch(()=>{})}
+  if(k==="bots"){if(MR&&MR.setBots)MR.setBots(MR.botCount()+d)}else if(k==="mode"){mySet.mode=mySet.mode==="nova"?"classic":"nova";try{localStorage.setItem("liftoff-royale-set",JSON.stringify(mySet))}catch(e){}if(MR)MR.presence({set:mySet}).catch(()=>{})}else{const row=sRows().find(x=>x[1]===k);mySet[k]=Math.max(row[2],Math.min(row[3],mySet[k]+d*row[4]));try{localStorage.setItem("liftoff-royale-set",JSON.stringify(mySet))}catch(e){}if(MR)MR.presence({set:mySet}).catch(()=>{})}
   try{sfx.click()}catch(e){}drawSet();renderLobby()});
 $("mset").addEventListener("click",()=>{$("mhowp").hidden=true;$("msetp").hidden=false;drawSet()});$("msetx").addEventListener("click",()=>{$("msetp").hidden=true});
 $("mhow2").addEventListener("click",()=>{$("msetp").hidden=true;$("mhowp").hidden=false});$("mhowx").addEventListener("click",()=>{$("mhowp").hidden=true});
@@ -3493,7 +3696,7 @@ $("minvite").addEventListener("click",async()=>{const t=`Join my Liftoff Rocket 
 function sync(){if(!MR)return;const list=players();for(const p of list){names[p.peer]=p.presence.nm;if(typeof p.presence.sk==="string")skinsM[p.peer]=p.presence.sk}const hp=hostPeer(list);isHost=!!hp&&hp.sameTab;
   const g=hp&&hp.presence.g;if(g&&typeof g.v==="number"&&Array.isArray(g.ord||[])){if(!G||g.v>G.v||(!isHost&&g.v!==G.v)){G=g;gAt=performance.now()-0;onG()}}
   else if(isHost&&lastG&&lastG.ph!=="lobby"&&lastG.ph!=="over"&&(!g)){G=lastG;setG({});}
-  if(!G||G.ph==="lobby")renderLobby()}
+  chatSync();if(!G||G.ph==="lobby")renderLobby()}
 // ---- bots: a local room that behaves like a real one, for testing and solo play ----
 const BOTS=[["Orbit-9",.15],["Nova",.55],["Pixel",.35],["Comet Kid",.8],["Rusty",.05],["Vega",.65],["Blip",.45]];
 async function botPool(pid){const q=P[pid][0],common=P[pid][1],out=[],seen=new Set();
@@ -3519,7 +3722,7 @@ function localRoom(nBots){const me={peer:"you-"+r(1e6),by:null,isMe:true,sameTab
         if(Math.random()>.08&&pool.length){const tgt=b.skill*5+(Math.random()-.5)*2.2,w=pool.map(e=>Math.exp(-((e.t-tgt)**2))*(taken.has(e.n)?.25:1));
           let x=Math.random()*w.reduce((p,q)=>p+q,0),e=pool[0];for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0){e=pool[i];break}}taken.add(e.n);a={r:r0,n:e.n,raw:e.raw,t:e.t}}
         b.presence=Object.assign({},b.presence,{a});b.updatedAt=Date.now();fire()},delay)}}
-  const nr={presence:async p=>{me.presence=Object.assign({},me.presence,p);me.updatedAt=Date.now();if(p.g&&p.g.ph==="round"&&p.g.r!==seenR){seenR=p.g.r;play(p.g)}if(p.g&&p.g.ph!=="round")seenR=p.g.ph==="lobby"?0:seenR;fire()},
+  const nr={presence:async p=>{me.presence=Object.assign({},me.presence,p);me.updatedAt=Date.now();if(p.g)novaBot(p.g,bots,fire);if(p.g&&p.g.ph==="round"&&p.g.r!==seenR&&!(p.g.set&&p.g.set.mode==="nova")){seenR=p.g.r;play(p.g)}if(p.g&&p.g.ph!=="round")seenR=p.g.ph==="lobby"?0:seenR;fire()},
     peers:()=>[me,...bots],onPeers:f=>{fns.push(f);fire();return()=>{}},leave:async()=>{fns=[]},
     setBots:n=>{n=Math.max(1,Math.min(7,n));bots=Array.from({length:n},(_,i)=>bots[i]||mk(i));fire()},botCount:()=>bots.length};
   return nr}
@@ -3624,16 +3827,17 @@ async function enter(c,create,bots){const nm=$("mname").value.trim().slice(0,14)
   code=c;G=null;lastG=null;lastKey="";$("merr").textContent="";$("mroom").textContent=c;$("mcodebig").textContent=c;
   await MR.presence({nm,sk:mySkin,host:create?Date.now():0,a:null,g:null,set:create?mySet:null}).catch(()=>{});
   MR.onPeers(()=>sync(),()=>{$("mwait").textContent="Lost the connection to the room."});
+  chatReset();mp.classList.add("inroom");chatSys(bots?"Practice room. Bots chat too.":"Room chat is on. Be nice.");
   $("mstart").hidden=true;$("mlobby").hidden=false;$("mhint").hidden=!!bots;$("mroom").textContent=bots?"BOTS":c;renderLobby();clearInterval(hostI);hostI=setInterval(()=>{sync();hostCheck()},300)}
 $("mcreate").addEventListener("click",()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ";enter(Array.from({length:4},()=>A[r(A.length)]).join(""),true)});
 $("mbots").addEventListener("click",()=>enter("BOTS",true,true));
 $("mbotless").addEventListener("click",()=>{if(MR&&MR.setBots){MR.setBots(MR.botCount()-1);sfx.click()}});
 $("mbotmore").addEventListener("click",()=>{if(MR&&MR.setBots){MR.setBots(MR.botCount()+1);sfx.click()}});
 $("mjoin").addEventListener("click",()=>{const c=$("mcodein").value.toUpperCase().replace(/[^A-Z]/g,"");if(c.length!==4){$("merr").textContent="Codes are 4 letters.";return}enter(c,false)});
-$("mbegin").addEventListener("click",()=>{if(!isHost)return;const set=Object.assign({},mySet),list=players().slice(0,set.seats),ord=list.map(p=>p.peer),hp={};ord.forEach(p=>hp[p]=set.hp);
-  setG({ph:"intro",ord,hp,set,r:0,used:(G&&G.used)||[],seed:r(1e9),res:null,over:false,left:INTRO_MS});MR.presence({a:null}).catch(()=>{})});
+$("mbegin").addEventListener("click",()=>{if(!isHost)return;const set=Object.assign({},mySet),list=players().slice(0,set.seats),ord=list.map(p=>p.peer),hp={};ord.forEach(p=>hp[p]=set.mode==="nova"?(set.lives||2):set.hp);
+  setG({ph:"intro",ord,hp,set,r:0,pr:0,k:0,dir:1,holder:null,said:[],ev:null,used:(G&&G.used)||[],seed:r(1e9),res:null,over:false,left:set.mode==="nova"?NOVA_INTRO:INTRO_MS});MR.presence({a:null}).catch(()=>{})});
 $("magain").addEventListener("click",()=>{if(isHost)setG({ph:"lobby",ord:null,r:0,res:null})});
-function quit(){clearInterval(hostI);clearInterval(tickI);clearInterval(hsI);if(MR){MR.leave().catch(()=>{});MR=null}G=null;mp.hidden=true;mpLock(false);cancelAnimationFrame(mraf);
+function quit(){mp.classList.remove("inroom");chatOpen=false;$("chatp").hidden=true;nT0=0;nBoom=null;nParts=[];clearInterval(hostI);clearInterval(tickI);clearInterval(hsI);if(MR){MR.leave().catch(()=>{});MR=null}G=null;mp.hidden=true;mpLock(false);cancelAnimationFrame(mraf);
   $("mstart").hidden=false;$("mlobby").hidden=true;$("msetp").hidden=true;$("mhowp").hidden=true;$("mover").hidden=true;$("mcard").hidden=true;$("mbar").hidden=true;$("mready").hidden=true;$("mlab").innerHTML="";
   const it=$("intro");it.hidden=false;document.body.style.overflow="hidden"}
 $("mquit").addEventListener("click",quit);
