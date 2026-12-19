@@ -2591,7 +2591,7 @@ function pickOld(dt){const rank=f=>P.map((_,i)=>i).filter(i=>P[i][3]<=dt&&f(i)).
 const NOREP_START="2026-12-14",schedule={};
 const FRIENDLY=i=>{const c=P[i][2];return ["Places","Combos","Actions","Synonyms","Rhymes","Compounds"].includes(c)||(c==="Letters"&&P[i][0].includes("starts with"))};
 // retired prompts: never picked on or after the given date, so past dailies stay exactly as they were
-const RETIRE={"A palindrome":"2026-12-20"};
+const RETIRE={"A palindrome":"2026-12-20","A palindrome name (like Anna)":"2026-12-20"};
 const gone=(i,d)=>{const r=RETIRE[P[i][0]];return !!r&&(d||ymd(new Date()))>=r};
 function pick(dt){
   if(dt<NOREP_START)return pickOld(dt);if(schedule[dt])return schedule[dt];
